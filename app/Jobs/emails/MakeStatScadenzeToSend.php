@@ -123,14 +123,14 @@ class MakeStatScadenzeToSend implements ShouldQueue
             'impprovlit',
             'impprovliq',
             'liquidate',
-            DB::raw('MONTH(datascad) as Mese')
+            DB::raw('extract(month from datascad) as Mese')
         )
             ->whereBetween('datascad', array($startDate, $endDate));
         if ($fltAgents) {
             $scads_TY->whereIn('codag', $fltAgents);
         }
         $scads_TY = $scads_TY->whereIn('tipoacc', ['F', ''])
-            ->whereRaw("`pagato` = 0")
+            ->whereRaw("pagato = false")
             ->with(array('client' => function ($query) {
                 $query->select('codice', 'descrizion')
                     ->withoutGlobalScope('agent')
@@ -165,14 +165,14 @@ class MakeStatScadenzeToSend implements ShouldQueue
             'impprovlit',
             'impprovliq',
             'liquidate',
-            DB::raw('MONTH(datascad) as Mese')
+            DB::raw('extract(month from datascad) as Mese')
         )
             ->whereBetween('datascad', array($startDate, $endDate));
         if ($fltAgents) {
             $scads_PY->whereIn('codag', $fltAgents);
         }
         $scads_PY = $scads_PY->whereIn('tipoacc', ['F', ''])
-            ->whereRaw("`pagato` = 0")
+            ->whereRaw("pagato = false")
             ->with(array('client' => function ($query) {
                 $query->select('codice', 'descrizion')
                     ->withoutGlobalScope('agent')

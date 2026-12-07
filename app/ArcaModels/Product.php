@@ -6,14 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use knet\Helpers\RedisUser;
 
-class Product extends Model
+class Product extends BaseArcaModel
 {
   protected $table = 'magart';
   public $timestamps = false;
   protected $primaryKey = 'codice';
   public $incrementing = false;
-  protected $connection = '';
-
   protected $dates = ['u_datacrea'];
   protected $appends = ['master_clas', 'master_grup', 'listino', 'tipo_prod'];
 
@@ -30,9 +28,7 @@ class Product extends Model
   public function __construct ($attributes = array())
   {
     self::boot();
-    parent::__construct($attributes);
-    //Imposto la Connessione al Database
-    $this->setConnection(RedisUser::get('ditta_DB'));
+    parent::__construct();
   }
 
   //Accessors

@@ -6,14 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use RedisUser;
 
-class GrpProd extends Model
+class GrpProd extends BaseArcaModel
 {
   protected $table = 'maggrp';
   public $timestamps = false;
   protected $primaryKey = 'codice';
   public $incrementing = false;
-  protected $connection = '';
-
   protected static function boot()
   {
     parent::boot();
@@ -26,9 +24,7 @@ class GrpProd extends Model
   public function __construct ($attributes = array())
   {
     self::boot();
-    parent::__construct($attributes);
-    //Imposto la Connessione al Database
-    $this->setConnection(RedisUser::get('ditta_DB'));
+    parent::__construct();
   }
 
 }

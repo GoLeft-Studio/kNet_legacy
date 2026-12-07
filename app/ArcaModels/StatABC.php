@@ -6,18 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use RedisUser;
 
-class StatABC extends Model
+class StatABC extends BaseArcaModel
 {
   protected $table = 'u_statabc';
   public $timestamps = false;
-  protected $connection = '';
-
   public function __construct ($attributes = array())
   {
     self::boot();
-    parent::__construct($attributes);
-    //Imposto la Connessione al Database
-    $this->setConnection(RedisUser::get('ditta_DB'));
+    parent::__construct();
   }
 
   protected static function boot() {

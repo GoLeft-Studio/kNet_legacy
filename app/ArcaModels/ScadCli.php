@@ -8,13 +8,12 @@ use RedisUser;
 
 use Auth;
 
-class ScadCli extends Model
+class ScadCli extends BaseArcaModel
 {
   protected $table = 'scadenze';
   public $timestamps = false;
   // protected $primaryKey = 'codice';
   // public $incrementing = false;
-  protected $connection = '';
   protected $dates = ['datafatt', 'datascad', 'datasollec'];
   protected $appends = ['desc_pag'];
 
@@ -25,6 +24,19 @@ class ScadCli extends Model
 
       static::addGlobalScope('scadClient', function(Builder $builder) {
           $builder->where('codcf', 'like', 'C%');
+      });
+
+      // Visibilità "Scadenze" (condizione fornita dall'utente, dialetto PostgreSQL):
+      //   (YEAR(datafatt) >= YEAR(DATE())-1 AND ((datafatt > date()-120) OR left(codcf,1)='C'))
+      //   OR !pagato
+      static::addGlobalScope('visibilita', function(Builder $builder) {
+        $builder->whereRaw(
+          "(
+            (extract(year from datafatt) >= extract(year from now()) - 1
+              AND (datafatt > (now() - interval '120 days') OR left(codcf,1) = 'C'))
+            OR pagato = false
+          )"
+        );
       });
 
       switch (RedisUser::get('role')) {
@@ -54,9 +66,7 @@ class ScadCli extends Model
   public function __construct ($attributes = array())
   {
     self::boot();
-    parent::__construct($attributes);
-    //Imposto la Connessione al Database
-    $this->setConnection(RedisUser::get('ditta_DB'));
+    parent::__construct();
   }
 
   public function getDescPagAttribute()

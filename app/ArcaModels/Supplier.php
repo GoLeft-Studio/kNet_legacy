@@ -6,20 +6,16 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use RedisUser;
 
-class Supplier extends Model
+class Supplier extends BaseArcaModel
 {
   protected $table = 'anagrafe';
   public $timestamps = false;
   protected $primaryKey = 'codice';
   public $incrementing = false;
-  protected $connection = '';
-
   public function __construct ($attributes = array())
   {
     self::boot();
-    parent::__construct($attributes);
-    //Imposto la Connessione al Database
-    $this->setConnection(RedisUser::get('ditta_DB'));
+    parent::__construct();
   }
 
   // Scope that garante to find only Supplier from anagrafe

@@ -529,7 +529,7 @@ class DocCliController extends Controller
 
   public function downloadXML(Request $req, $id_testa){
     $tipoDoc = DocCli::select('tipomodulo')->findOrFail($id_testa);
-    $head = DocCli::select(DB::raw('concat(tipodoc, " ", numerodoc) as doc'), 'datadoc', 'esercizio',
+    $head = DocCli::select(DB::raw('(tipodoc || \' \' || numerodoc) as doc'), 'datadoc', 'esercizio',
                             'codicecf', 'numrighepr', 'valuta', 'sconti', 'scontocass',
                             'cambio', 'numerodocf', 'datadocfor', 'tipomodulo',
                             'pesolordo', 'pesonetto', 'volume', 'v1data', 'v1ora', 'vettore1', 'destdiv', 'aspbeni',

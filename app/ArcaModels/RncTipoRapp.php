@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Auth;
 use knet\Helpers\RedisUser as RedisUser;
 
-class RncTipoRapp extends Model
+class RncTipoRapp extends BaseArcaModel
 {
     protected $table = 'isornt';
     public $timestamps = false;
@@ -18,9 +18,7 @@ class RncTipoRapp extends Model
 
     public function __construct($attributes = array())
     {
-        parent::__construct($attributes);
-        //Imposto la Connessione al Database
-        $this->setConnection(RedisUser::get('ditta_DB'));
+        parent::__construct();
     }
 
 

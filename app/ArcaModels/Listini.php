@@ -8,20 +8,17 @@ use Illuminate\Database\Eloquent\Builder;
 use Carbon\Carbon;
 use knet\Helpers\RedisUser as RedisUser;
 
-class Listini extends Model
+class Listini extends BaseArcaModel
 {
     protected $table = 'listini';
     public $timestamps = false;
     public $incrementing = false;
-    protected $connection = '';
     protected $dates = ['dataini', 'datafine'];
     protected $appends = ['master_grup', 'tipo_prod'];
 
     public function __construct ($attributes = array())
     {
-      parent::__construct($attributes);
-      //Imposto la Connessione al Database
-      $this->setConnection(RedisUser::get('ditta_DB'));
+      parent::__construct();
     }
 
     protected static function boot()

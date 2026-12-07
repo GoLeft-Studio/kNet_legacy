@@ -29,7 +29,7 @@ class DocExport implements WithMultipleSheets
     public function sheets(): array
     {
         $tipoDoc = DocCli::select('tipomodulo')->findOrFail($this->id);
-        $head = DocCli::select(DB::raw('concat(tipodoc, " ", numerodoc) as doc'), 'datadoc', 'esercizio',
+        $head = DocCli::select(DB::raw('(tipodoc || \' \' || numerodoc) as doc'), 'datadoc', 'esercizio',
                                 'codicecf', 'numrighepr', 'valuta', 'sconti', 'scontocass',
                                 'cambio', 'numerodocf', 'datadocfor', 'tipomodulo',
                                 'pesolordo', 'pesonetto', 'volume', 'v1data', 'v1ora', 'vettore1', 'destdiv', 'aspbeni',

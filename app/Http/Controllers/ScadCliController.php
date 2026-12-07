@@ -36,7 +36,7 @@ class ScadCliController extends Controller
             );
     $scads = $scads->whereBetween('datascad', array($startDate, $endDate))->whereIn('tipoacc', ['F', '']);
     if(RedisUser::get('role')!='client'){
-      $scads = $scads->whereRaw("(`insoluto` = 1 OR `u_insoluto` = 1) AND `pagato` = 0");
+      $scads = $scads->whereRaw("(insoluto = true OR u_insoluto = true) AND pagato = false");
     }
     $scads = $scads->whereHas('client', function($query){
       $query->whereNotIn('statocf', ['C', 'S', 'L'])
@@ -112,7 +112,7 @@ class ScadCliController extends Controller
       }
     }
     if($req->input('chkStato_T')!='T'){
-      $scads = ($req->input('chkStato_P')=='P') ? $scads->where('pagato',1) : $scads->where('pagato',0);
+      $scads = ($req->input('chkStato_P')=='P') ? $scads->where('pagato', true) : $scads->where('pagato', false);
     }
 
     $scads = $scads->whereHas('client', function($query){

@@ -10,14 +10,12 @@ use knet\Helpers\RedisUser as RedisUser;
 use Request;
 // use knet\User;
 
-class Client extends Model
+class Client extends BaseArcaModel
 {
     protected $table = 'anagrafe';
     public $timestamps = false;
     protected $primaryKey = 'codice';
     public $incrementing = false;
-    protected $connection = '';
-
     // Scope that garante to find only Client from anagrafe
     protected static function boot()
     {
@@ -58,9 +56,7 @@ class Client extends Model
     public function __construct ($attributes = array())
     {
       self::boot();
-      parent::__construct($attributes);
-      //Imposto la Connessione al Database
-      $this->setConnection(RedisUser::get('ditta_DB'));
+      parent::__construct();
     }
 
     // JOIN Tables

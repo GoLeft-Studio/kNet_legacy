@@ -36,7 +36,7 @@ class SchedaScadController extends Controller
                 'datafatt', 'datascad', 'codcf', 'tipomod', 
                 'tipo', 'insoluto', 'u_insoluto', 'pagato', 
                 'impeffval', 'importopag', 'idragg', 'tipoacc',
-                'impprovlit', 'impprovliq', 'liquidate', DB::raw('MONTH(datafatt) as Mese')
+                'impprovlit', 'impprovliq', 'liquidate', DB::raw('extract(month from datafatt) as Mese')
               )
               ->whereBetween('datafatt', array($startDate, $endDateFT))
               ->where(function ($q) use ($startDate, $endDateScad) {
@@ -92,14 +92,14 @@ class SchedaScadController extends Controller
       $agente = Agent::select('codice', 'descrizion', 'u_dataini')->where('codice', $codAg)->where(DB::raw('LENGTH(codice)'), strlen($codAg))->orderBy('codice')->first();
 
       if($year<2021){
-        $provv_TY = DB::connection(RedisUser::get('ditta_DB'))->table('doctes')
+        $provv_TY = DB::connection(\knet\Support\DittaConnection::forUser())->table('doctes')
           ->leftjoin('docrig', 'docrig.id_testa', '=', 'doctes.id')
           ->leftJoin('anagrafe', 'anagrafe.codice', '=', 'doctes.codicecf')
           ->selectRaw('doctes.id as id')
           ->selectRaw('MAX(doctes.id) as id_doc')
           ->selectRaw('MAX(doctes.numerodoc) as numfatt')
-          ->selectRaw('DATE_FORMAT(doctes.datadoc, "%d-%m-%Y") as datafatt')
-          ->selectRaw('DATE_FORMAT(doctes.datadoc, "%d-%m-%Y") as datascad')
+          ->selectRaw('to_char(doctes.datadoc, \'DD-MM-YYYY\') as datafatt')
+          ->selectRaw('to_char(doctes.datadoc, \'DD-MM-YYYY\') as datascad')
           ->selectRaw('MAX(doctes.codicecf) as codcf')
           ->selectRaw('MAX(anagrafe.descrizion) as ragione_sociale')
           ->selectRaw('MIN(doctes.tipodoc) as tipomod')
@@ -108,10 +108,10 @@ class SchedaScadController extends Controller
           ->selectRaw('MIN(1) as pagato')
           ->selectRaw('SUM(docrig.prezzotot) as impeffval')
           ->selectRaw('SUM(ROUND((docrig.prezzotot*docrig.provv)/100,2)) as impprovlit')
-          ->selectRaw('MAX(IF(doctes.numrighepr = 0, 1, 0)) as liquidate')
-          ->selectRaw('MAX(MONTH(doctes.datadoc)) as Mese')
+          ->selectRaw('MAX(CASE WHEN doctes.numrighepr = 0 THEN 1 ELSE 0 END) as liquidate')
+          ->selectRaw('MAX(extract(month from doctes.datadoc)) as Mese')
           ->whereBetween('doctes.datadoc', array($startDate, $endDateFT))
-          ->whereRaw('doctes.tipodoc = "PP"')
+          ->whereRaw('doctes.tipodoc = \'PP\'')
           ->whereRaw('doctes.agente = ?', [$codAg])
           ->whereRaw('LENGTH(doctes.agente) = ?', [strlen($codAg)])
           ->groupBy('doctes.id')
@@ -139,7 +139,7 @@ class SchedaScadController extends Controller
           'impprovlit',
           'impprovliq',
           'liquidate',
-          DB::raw('MONTH(datafatt) as Mese')
+          DB::raw('extract(month from datafatt) as Mese')
         )
           ->whereBetween('datafatt', array($startDate, $endDateFT))
           ->where(function ($q) use ($startDate, $endDateScad) {
@@ -208,7 +208,7 @@ class SchedaScadController extends Controller
                 'datafatt', 'datascad', 'codcf', 'tipomod', 
                 'tipo', 'insoluto', 'u_insoluto', 'pagato', 
                 'impeffval', 'importopag', 'idragg', 'tipoacc',
-                'impprovlit', 'impprovliq', 'liquidate', DB::raw('MONTH(datascad) as Mese')
+                'impprovlit', 'impprovliq', 'liquidate', DB::raw('extract(month from datascad) as Mese')
               )
               ->whereBetween('datascad', array($startDate, $endDate));
     // if($codAg){
@@ -218,7 +218,7 @@ class SchedaScadController extends Controller
         $scads_TY->whereIn('codag', $fltAgents);
       }
       $scads_TY = $scads_TY->whereIn('tipoacc', ['F', ''])
-              ->whereRaw("`pagato` = 0")
+              ->whereRaw("pagato = false")
               ->with(array('client' => function($query) {
                 $query->select('codice', 'descrizion')
                 ->withoutGlobalScope('agent')
@@ -238,14 +238,14 @@ class SchedaScadController extends Controller
                 'datafatt', 'datascad', 'codcf', 'tipomod', 
                 'tipo', 'insoluto', 'u_insoluto', 'pagato', 
                 'impeffval', 'importopag', 'idragg', 'tipoacc',
-                'impprovlit', 'impprovliq', 'liquidate', DB::raw('MONTH(datascad) as Mese')
+                'impprovlit', 'impprovliq', 'liquidate', DB::raw('extract(month from datascad) as Mese')
               )
               ->whereBetween('datascad', array($startDate, $endDate));
       if($codAg){
         $scads_PY->where('codag', $codAg)->where(DB::raw('LENGTH(codag)'), strlen($codAg));
       }
       $scads_PY = $scads_PY->whereIn('tipoacc', ['F', ''])
-              ->whereRaw("`pagato` = 0")
+              ->whereRaw("pagato = false")
               ->with(array('client' => function($query) {
                 $query->select('codice', 'descrizion')
                 ->withoutGlobalScope('agent')

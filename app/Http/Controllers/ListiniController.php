@@ -234,8 +234,8 @@ class ListiniController extends Controller
         $customers = Listini::select(
                             'id',
                             'codclifor',
-                            DB::raw('IF(gruppomag!="", 1, 0) as nGrpMag'),
-                            DB::raw('IF(codicearti!="", 1, 0) as nCodArt'),
+                            DB::raw('CASE WHEN gruppomag IS NOT NULL AND gruppomag <> \'\' THEN 1 ELSE 0 END as nGrpMag'),
+                            DB::raw('CASE WHEN codicearti IS NOT NULL AND codicearti <> \'\' THEN 1 ELSE 0 END as nCodArt'),
                             DB::raw('0 as isPromo')
                             // DB::raw('SUM(IF(w_listok.id IS NOT NULL, 1, 0)) as nListOk')
                             )
@@ -248,10 +248,10 @@ class ListiniController extends Controller
                                 $q->select('codice', 'descrizion');
                             },
                             'wListOk'=>function($q){
-                                $q->select('listini_id', DB::raw('IF(id IS NOT NULL, 1, 0) as nList'))->where('esercizio', '2023');
+                                $q->select('listini_id', DB::raw('CASE WHEN id IS NOT NULL THEN 1 ELSE 0 END as nList'))->where('esercizio', '2023');
                             },
                             'promo' => function ($q) {
-                                $q->select('id', 'id_listino', DB::raw('IF(id IS NOT NULL, 1, 0) as nPromo'));
+                                $q->select('id', 'id_listino', DB::raw('CASE WHEN id IS NOT NULL THEN 1 ELSE 0 END as nPromo'));
                             },
                         ])
                         // ->groupBy('codclifor')
@@ -286,8 +286,8 @@ class ListiniController extends Controller
         $customers = Listini::select(
             'id',
             'gruppocli',
-            DB::raw('IF(gruppomag!="", 1, 0) as nGrpMag'),
-            DB::raw('IF(codicearti!="", 1, 0) as nCodArt'),
+            DB::raw('CASE WHEN gruppomag IS NOT NULL AND gruppomag <> \'\' THEN 1 ELSE 0 END as nGrpMag'),
+            DB::raw('CASE WHEN codicearti IS NOT NULL AND codicearti <> \'\' THEN 1 ELSE 0 END as nCodArt'),
             DB::raw('0 as isPromo')
             // DB::raw('SUM(IF(w_listok.id IS NOT NULL, 1, 0)) as nListOk')
         )
@@ -304,10 +304,10 @@ class ListiniController extends Controller
                     $q->select('codice', 'descrizion', 'gruppolist');
                 },
                 'wListOk' => function ($q) {
-                    $q->select('listini_id', DB::raw('IF(id IS NOT NULL, 1, 0) as nList'))->where('esercizio', '2023');
+                    $q->select('listini_id', DB::raw('CASE WHEN id IS NOT NULL THEN 1 ELSE 0 END as nList'))->where('esercizio', '2023');
                 },
                 'promo' => function ($q) {
-                    $q->select('id', 'id_listino', DB::raw('IF(id IS NOT NULL, 1, 0) as nPromo'));
+                    $q->select('id', 'id_listino', DB::raw('CASE WHEN id IS NOT NULL THEN 1 ELSE 0 END as nPromo'));
                 },
             ])
             // ->groupBy('codclifor')

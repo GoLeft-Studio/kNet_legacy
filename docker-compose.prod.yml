@@ -1,0 +1,221 @@
+# ============================================================
+# kNet (legacy) — Production environment
+#
+# Convive con il progetto nuovo (kNet2 / `docker-compose.prod.yml` di kApp):
+# nessuna porta pubblicata si sovrappone.
+#
+#   kNet2 (kApp)                kNet legacy (questo file)
+#   ----------------            -------------------------
+#   app       8088              app       8090
+#   postgres  5432              mysql     (interna)
+#   redis     6379              redis     (interna)
+#   meili     7700              mailpit   1026 / 8026  (profilo `mail`)
+#   vite      5173
+#
+# L'ERP PostgreSQL (172.16.2.111) è ESTERNO e condiviso: non è un servizio qui.
+# MySQL e Redis non pubblicano porte: raggiungibili solo dai container della
+# rete `knet` (oppure `make mysql-shell` / `make redis-cli`).
+#
+# Uso:
+#   docker compose -f docker-compose.prod.yml up -d
+#   (o: make build && make up)
+# ============================================================
+name: knet-legacy-prod
+
+# Variabili comuni ai servizi applicativi (app / queue / scheduler).
+# Le variabili Laravel (APP_KEY, DB_*, ARCA_*, MAIL_*, REDIS_*) arrivano dal
+# `.env` del progetto via env_file: l'immagine NON contiene .env.
+x-app-env: &app-env
+  APP_ENV: production
+  APP_DEBUG: "false"
+  # --- DB applicativo legacy (MySQL: dati non-ERP, WebModels, utenti) ---
+  DB_CONNECTION: mysql
+  DB_HOST: mysql
+  DB_PORT: "3306"
+  # --- Redis interno ---
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  # --- Code: il legacy usa la coda `jobs` su Redis (FetchReportToSend) ---
+  # `sync` (valore di default in .env.example) NON accoderebbe nulla e lo
+  # scheduler girerebbe i report nel processo dello scheduler.
+  QUEUE_DRIVER: redis
+  # Le variabili MAIL_* NON sono forzate: arrivano da `.env`. Il servizio
+  # `mailpit` è opzionale (profilo `mail`): senza profilo, MAIL_HOST deve
+  # puntare a un SMTP reale.
+
+x-app-base: &app-base
+  build:
+    context: .
+    dockerfile: docker/prod/Dockerfile
+  image: "${KNET_IMAGE:-knet-legacy-prod-app:latest}"
+  env_file:
+    - .env
+  volumes:
+    # storage condiviso fra app/queue/scheduler: log, sessioni file, cache,
+    # report PDF generati ed Excel temporanei.
+    - knet-storage:/var/www/html/storage
+  networks: [knet]
+  depends_on:
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  app:
+    <<: *app-base
+    container_name: knet-prod-app
+    environment:
+      <<: *app-env
+      # Le ottimizzazioni (config:cache / view:cache) e le migrazioni le esegue
+      # `deploy.sh` una volta: il container non le rifà ad ogni riavvio.
+      RUN_OPTIMIZE: "${RUN_OPTIMIZE:-false}"
+      RUN_MIGRATIONS: "${RUN_MIGRATIONS:-false}"
+    ports:
+      # 8090: diverso da APP_PORT=8088 di kNet2
+      # APP_PORT_BIND permette di pubblicarla solo su localhost quando l'app è
+      # raggiunta da nginx-proxy-manager (es. APP_PORT_BIND=127.0.0.1).
+      - "${APP_PORT_BIND:-0.0.0.0}:${APP_PORT:-8090}:80"
+    # `/up` non esiste su Laravel 5.6: usiamo una richiesta HTTP a `/` con PHP
+    # (sempre presente nell'immagine) evitando curl/wget.
+    # NB: nessun `$` nella stringa (evita l'interpolazione di docker compose).
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          php -r 'exit(@get_headers("http://127.0.0.1/login") === false ? 1 : 0);'
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+    stop_grace_period: 30s
+
+  # ------------------------------------------------------------------
+  # Worker di coda. Replicano i due program supervisord della produzione
+  # storica (`knet-jobs` e `knet-emails`, numprocs=2 ciascuno).
+  #
+  # Sono due servizi separati e non un supervisord unico, così un riavvio o
+  # un log di una coda non tocca l'altra (stessa logica dell'host legacy,
+  # che però girava entrambi dentro un solo supervisord).
+  #
+  # Dentro ogni container supervisord avvia 2 processi (numprocs=2).
+  # NB: Laravel 5.6 NON ha `--max-time` (introdotto in 5.7) né `--rest`: si
+  # usa `--memory` per far ripartire il worker quando la memoria cresce.
+  # ------------------------------------------------------------------
+  queue-jobs:
+    <<: *app-base
+    container_name: knet-prod-queue-jobs
+    environment:
+      <<: *app-env
+      RUN_OPTIMIZE: "false"
+      RUN_MIGRATIONS: "false"
+    command: /usr/bin/supervisord -c /etc/supervisor/workers/queue-jobs.conf
+    # I job (report su tutto il fatturato) possono durare a lungo: come lo
+    # `stopwaitsecs=3600` della produzione storica.
+    stop_grace_period: 3660s
+
+  queue-emails:
+    <<: *app-base
+    container_name: knet-prod-queue-emails
+    environment:
+      <<: *app-env
+      RUN_OPTIMIZE: "false"
+      RUN_MIGRATIONS: "false"
+    command: /usr/bin/supervisord -c /etc/supervisor/workers/queue-emails.conf
+    stop_grace_period: 3660s
+
+  # Scheduler: i job FetchReportToSend (weekly/monthly/quarterly).
+  # NB: `schedule:work` NON esiste in Laravel 5.6 (`artisan list` mostra solo
+  # `schedule:run`) → loop esplicito ogni 60s.
+  scheduler:
+    <<: *app-base
+    container_name: knet-prod-scheduler
+    environment:
+      <<: *app-env
+      RUN_OPTIMIZE: "false"
+      RUN_MIGRATIONS: "false"
+    command: >-
+      sh -c 'while true; do php artisan schedule:run --no-interaction; sleep 60; done'
+    stop_grace_period: 30s
+
+  # ------------------------------------------------------------------
+  # DB applicativo legacy (NON l'ERP): utenti, ruoli, WebModels (w_*),
+  # audit. L'ERP Arca vive su PostgreSQL esterno.
+  #
+  # MySQL 8.4 LTS e non 5.7: la 5.7 è EOL dall'ottobre 2023 e non riceve più
+  # patch. I dump del vecchio server (MariaDB 10.3) sono stati importati senza
+  # errori su 8.4 e le collation `utf8_unicode_ci` usate da config/database.php
+  # esistono ancora. Verificato anche l'auth: PHP 7.4 (mysqlnd) si autentica
+  # con `caching_sha2_password`, il default di 8.4.
+  # ------------------------------------------------------------------
+  mysql:
+    image: mysql:8.4
+    container_name: knet-prod-db
+    # Porta pubblicata per popolare il DB da DBeaver dalla LAN.
+    # Default 3307 (non 3306: kNet2 pubblica già 5432 per PostgreSQL e un MySQL
+    # preesistente sull'host potrebbe tenere la 3306). In DBeaver: host = IP del
+    # server, porta 3307, utente `knet` o `root`.
+    # Per richiuderla dopo l'import: DB_PORT_BIND=127.0.0.1 nel .env (solo
+    # localhost) oppure rimuovere la riga `ports:` e fare `up -d mysql`.
+    ports:
+      - "${DB_PORT_BIND:-0.0.0.0}:${DB_PUBLISH_PORT:-3307}:3306"
+    environment:
+      MYSQL_DATABASE: "${DB_APP:-kNet}"
+      MYSQL_USER: "${DB_USERNAME:-knet}"
+      MYSQL_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD required}"
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD required}"
+    command: >-
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --sql-mode="NO_ENGINE_SUBSTITUTION"
+    volumes:
+      - knet-db-prod:/var/lib/mysql
+      - ./docker/prod/mysql/init:/docker-entrypoint-initdb.d:ro
+    networks: [knet]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-p${DB_PASSWORD:?DB_PASSWORD required}"]
+      retries: 10
+      timeout: 5s
+      start_period: 60s
+    restart: unless-stopped
+
+  # Redis 7 e non `alpine` (che oggi è la 8.x): il client del legacy è
+  # predis/predis 1.1, fermo al 2018. Pinnare la major evita sorprese a un
+  # `docker compose pull`.
+  redis:
+    image: redis:7-alpine
+    container_name: knet-prod-redis
+    command: redis-server --appendonly yes
+    volumes:
+      - knet-redis-prod:/data
+    networks: [knet]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      retries: 5
+      timeout: 5s
+    restart: unless-stopped
+
+  # Cattura email in produzione per verifica (opzionale: `make prod-up` senza
+  # `--profile mail` non lo avvia). Porte 1026/8026 (kNet2 usa 1025/8025).
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: knet-prod-mailpit
+    networks: [knet]
+    ports:
+      - "${FORWARD_MAILPIT_PORT:-1026}:1025"
+      - "${FORWARD_MAILPIT_DASHBOARD_PORT:-8026}:8025"
+    restart: unless-stopped
+    profiles: ["mail"]
+
+networks:
+  knet:
+    driver: bridge
+
+volumes:
+  knet-db-prod:
+    driver: local
+  knet-redis-prod:
+    driver: local
+  knet-storage:
+    driver: local

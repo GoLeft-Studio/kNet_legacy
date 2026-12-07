@@ -7,9 +7,12 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 use RedisUser;
+use knet\Support\UsesCrossConnectionBuilder;
 
 class wRubrica extends Model
 {
+    use UsesCrossConnectionBuilder;
+
     protected $table = 'w_rubrica';
     protected $dates = ['created_at', 'updated_at', 'deleted_at','date_nextvisit', 'date_lastvisit'];
     protected $fillable = ['descrizion',

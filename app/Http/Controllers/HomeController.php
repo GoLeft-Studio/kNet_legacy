@@ -47,7 +47,7 @@ class HomeController extends Controller
                         })->count();
         $bolle = DocCli::where('tipomodulo', 'B')->where('datadoc', '>=', $lastMonth)->doesntHave('wDdtOk')->count();
         $scadenze = ScadCli::where('datascad', '<', $dt)
-                      ->whereRaw("(`insoluto` = 1 OR `u_insoluto` = 1) AND `pagato` = 0")
+                      ->whereRaw("(insoluto = true OR u_insoluto = true) AND pagato = false")
                       ->whereIn('tipoacc', ['M', ''])
                       ->whereHas('client', function($query){
                         $query->whereNotIn('statocf', ['C', 'S', 'L'])

@@ -111,6 +111,54 @@ return [
             'engine'    => null,
         ],
 
+        /*
+        |----------------------------------------------------------------------
+        | ERP Arca — PostgreSQL (sola lettura, per modelli App\ArcaModels)
+        |----------------------------------------------------------------------
+        | Mirror di kNet2. La ditta dell'utente (it/fr/es) seleziona la
+        | connessione arca_it / arca_fr / arca_es (vedi config/knet.php e
+        | knet\Support\DittaConnection). I WebModels restano su MySQL.
+        */
+
+        'arca_it' => [
+            'driver'    => env('ARCA_IT_DRIVER', 'pgsql'),
+            'host'      => env('ARCA_IT_HOST', '172.16.2.111'),
+            'port'      => env('ARCA_IT_PORT', '5432'),
+            'database'  => env('ARCA_IT_DATABASE', 'italia'),
+            'username'  => env('ARCA_IT_USERNAME', env('ARCA_USERNAME', '')),
+            'password'  => env('ARCA_IT_PASSWORD', env('ARCA_PASSWORD', '')),
+            'charset'   => env('ARCA_IT_CHARSET', 'utf8'),
+            'prefix'    => '',
+            'schema'    => env('ARCA_IT_SCHEMA', 'public'),
+            'sslmode'   => env('ARCA_IT_SSLMODE', 'prefer'),
+        ],
+
+        'arca_fr' => [
+            'driver'    => env('ARCA_FR_DRIVER', 'pgsql'),
+            'host'      => env('ARCA_FR_HOST', env('ARCA_IT_HOST', '172.16.2.111')),
+            'port'      => env('ARCA_FR_PORT', '5432'),
+            'database'  => env('ARCA_FR_DATABASE', 'francia'),
+            'username'  => env('ARCA_FR_USERNAME', env('ARCA_USERNAME', '')),
+            'password'  => env('ARCA_FR_PASSWORD', env('ARCA_PASSWORD', '')),
+            'charset'   => env('ARCA_FR_CHARSET', 'utf8'),
+            'prefix'    => '',
+            'schema'    => env('ARCA_FR_SCHEMA', 'public'),
+            'sslmode'   => env('ARCA_FR_SSLMODE', 'prefer'),
+        ],
+
+        'arca_es' => [
+            'driver'    => env('ARCA_ES_DRIVER', 'pgsql'),
+            'host'      => env('ARCA_ES_HOST', env('ARCA_IT_HOST', '172.16.2.111')),
+            'port'      => env('ARCA_ES_PORT', '5432'),
+            'database'  => env('ARCA_ES_DATABASE', 'spagna'),
+            'username'  => env('ARCA_ES_USERNAME', env('ARCA_USERNAME', '')),
+            'password'  => env('ARCA_ES_PASSWORD', env('ARCA_PASSWORD', '')),
+            'charset'   => env('ARCA_ES_CHARSET', 'utf8'),
+            'prefix'    => '',
+            'schema'    => env('ARCA_ES_SCHEMA', 'public'),
+            'sslmode'   => env('ARCA_ES_SSLMODE', 'prefer'),
+        ],
+
         'mysql' => [
             'driver' => 'mysql',
             'host' => env('DB_HOST', '127.0.0.1'),

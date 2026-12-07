@@ -5,21 +5,17 @@ namespace knet\ArcaModels;
 use Illuminate\Database\Eloquent\Model;
 use RedisUser;
 
-class CreditStr extends Model
+class CreditStr extends BaseArcaModel
 {
   protected $table = 'crediti_st';
   public $timestamps = false;
   // protected $primaryKey = 'codice';
   // public $incrementing = false;
-  protected $connection = '';
-
   protected $dates = ['datareg'];
 
   public function __construct ($attributes = array())
   {
-    parent::__construct($attributes);
-    //Imposto la Connessione al Database
-    $this->setConnection(RedisUser::get('ditta_DB'));
+    parent::__construct();
   }
 
   public function scadenza(){

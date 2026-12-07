@@ -6,14 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use RedisUser;
 
-class SuperAgent extends Model
+class SuperAgent extends BaseArcaModel
 {
     protected $table = 'agenti';
     public $timestamps = false;
     protected $primaryKey = 'codice';
     public $incrementing = false;
-    protected $connection = '';
-
     protected static function boot()
     {
       parent::boot();
@@ -46,9 +44,7 @@ class SuperAgent extends Model
 
     public function __construct ($attributes = array())
     {
-      parent::__construct($attributes);
-      //Imposto la Connessione al Database
-      $this->setConnection(RedisUser::get('ditta_DB'));
+      parent::__construct();
     }
 
     // JOIN Tables

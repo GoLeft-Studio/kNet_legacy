@@ -6,19 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use RedisUser;
 
-class DocRow extends Model
+class DocRow extends BaseArcaModel
 {
   protected $table = 'docrig';
   public $timestamps = false;
-  protected $connection = '';
-
   protected $dates = ['dataconseg', 'u_dtpronto'];
 
   public function __construct ($attributes = array())
   {
-    parent::__construct($attributes);
-    //Imposto la Connessione al Database
-    $this->setConnection(RedisUser::get('ditta_DB'));
+    parent::__construct();
   }
 
   protected static function boot()

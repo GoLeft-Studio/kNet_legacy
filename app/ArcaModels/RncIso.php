@@ -9,21 +9,18 @@ use Illuminate\Database\Eloquent\Builder;
 use Auth;
 use knet\Helpers\RedisUser as RedisUser;
 
-class RncIso extends Model
+class RncIso extends BaseArcaModel
 {
     protected $table = 'isornc';
     public $timestamps = false;
     // protected $primaryKey = 'codice';
     // public $incrementing = false;
-    protected $connection = '';
     protected $dates = ['datareg', 'datainit', 'dataend', 'vappdate', 'veffdate'];
 
     public function __construct($attributes = array())
     {
         self::boot();
-        parent::__construct($attributes);
-        //Imposto la Connessione al Database
-        $this->setConnection(RedisUser::get('ditta_DB'));
+        parent::__construct();
     }
 
     // Scope that garante to find only Supplier from anagrafe

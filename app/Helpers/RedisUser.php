@@ -9,11 +9,17 @@ class RedisUser
     private static $prefix = "user_config:";
 
     public static function exist(){
+        if (!Auth::check()) {
+            return false;
+        }
         return Redis::exists(static::$prefix.Auth::user()->id);
     }
 
     public static function store(){
         $user = Auth::user();
+        if (!$user) {
+            return false;
+        }
         switch ($user->ditta) {
             case 'it':
                 $ditta = env('DB_CNCT_IT', 'kNet_it');
@@ -46,6 +52,9 @@ class RedisUser
     }
 
     public static function getAll(){
+        if (!Auth::check()) {
+            return [];
+        }
         return Redis::hgetAll(static::$prefix.Auth::user()->id);
     }
 
@@ -54,6 +63,15 @@ class RedisUser
     } */
 
     public static function get($name) {
+        // I modelli Arca hanno global scope che leggono RedisUser nel boot():
+        // senza sessione (console, queue, scheduler, comandi artisan) Auth::user()
+        // è null e `Auth::user()->id` esplodeva con "Trying to get property 'id'
+        // of non-object". In quel caso l'utente è da considerarsi anonimo: nessuna
+        // impostazione, e gli scope di ruolo non filtrano (come il `default`
+        // degli switch nei boot()).
+        if (!Auth::check()) {
+            return null;
+        }
         return Redis::hget(static::$prefix.Auth::user()->id, $name);
     }
 

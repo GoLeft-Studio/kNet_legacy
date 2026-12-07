@@ -117,7 +117,7 @@ class SupplierController extends Controller
 
     public function detail (Request $req, $codCli){
       $supplier = Supplier::with(['agent', 'detNation', 'detZona', 'detSect', 'clasCli', 'detPag', 'detStato', 'grpCli', 'anagNote'])->findOrFail($codCli);
-      $scadToPay = ScadCli::where('codcf', $codCli)->where('pagato',0)->whereIn('tipoacc', ['F', ''])->orderBy('datascad','desc')->get();
+      $scadToPay = ScadCli::where('codcf', $codCli)->where('pagato', false)->whereIn('tipoacc', ['F', ''])->orderBy('datascad','desc')->get();
       $address = $supplier->indirizzo.", ".$supplier->localita.", ".$supplier->nazione;
       $expt = '';
       try {

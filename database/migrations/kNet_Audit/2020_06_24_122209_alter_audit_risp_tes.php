@@ -19,9 +19,11 @@ class AlterAuditRispTes extends Migration
 
         Schema::table('AuditRisposteTeste', function (Blueprint $table) {
             $table->integer('id')->unsigned()->autoIncrement();
-            $table->integer('tablet_id')->change();
             $table->text('conclusioni');
         });
+        // Vedi nota in 2020_06_24_121840: il `->change()` di dbal 2.x genera DDL
+        // invalido su MySQL 8 (charset `utf8mb3` in posizione errata).
+        DB::statement('ALTER TABLE `AuditRisposteTeste` MODIFY `tablet_id` INT NULL');
     }
 
     /**
@@ -33,9 +35,8 @@ class AlterAuditRispTes extends Migration
     {
         Schema::table('AuditRisposteTeste', function (Blueprint $table) {
             $table->dropPrimary();
-            $table->string('tablet_id')->change();
             $table->dropColumn('conclusioni');
         });
-        
+        DB::statement('ALTER TABLE `AuditRisposteTeste` MODIFY `tablet_id` VARCHAR(255) NULL');
     }
 }

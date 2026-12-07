@@ -8,10 +8,12 @@ use Auth;
 
 use Spatie\Activitylog\Traits\LogsActivity;
 use RedisUser;
+use knet\Support\UsesCrossConnectionBuilder;
 
 class wDocCli extends Model 
 {
   use LogsActivity;
+  use UsesCrossConnectionBuilder;
 
     protected $table = 'w_doctes';
     protected $dates = ['datadoc', 'v1data'];

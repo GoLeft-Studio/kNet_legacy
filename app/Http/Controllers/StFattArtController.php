@@ -61,22 +61,22 @@ class StFattArtController extends Controller
         $querySelect_fatN = ($isPariPeriodo ? $querySelect_fat : 'u_statfatt_art.val_tot' );
         // dd($querySelect_fatN);
         // Qui costruisco solo la tabella con il fatturato dei clienti
-        $fatList = DB::connection(RedisUser::get('ditta_DB'))->table('u_statfatt_art')
+        $fatList = DB::connection(\knet\Support\DittaConnection::forUser())->table('u_statfatt_art')
             ->join('anagrafe', 'anagrafe.codice', '=', 'u_statfatt_art.codicecf')
             ->leftJoin('settori', 'settori.codice', '=', 'anagrafe.settore')
             ->select('u_statfatt_art.codicecf')
             ->selectRaw('MAX(anagrafe.descrizion) as ragionesociale, MAX(settori.descrizion) as settore, MIN(u_statfatt_art.mese_parz) as meseRif')
-            ->selectRaw('SUM(IF(u_statfatt_art.esercizio = ?,' . $querySelect_fat . ', 0)) as fatN', [$thisYear])
-            ->selectRaw('SUM(IF(u_statfatt_art.esercizio = ?,' . $querySelect_fatN . ', 0)) as fatN1', [$thisYear-1])
-            ->selectRaw('SUM(IF(u_statfatt_art.esercizio = ?,' . $querySelect_fatN . ', 0)) as fatN2', [$thisYear-2]);
+            ->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fat . ' ELSE 0 END) as fatN', [$thisYear])
+            ->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fatN . ' ELSE 0 END) as fatN1', [$thisYear-1])
+            ->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fatN . ' ELSE 0 END) as fatN2', [$thisYear-2]);
         
         switch ($yearBack) {
             case 3:
-                $fatList->selectRaw('SUM(IF(u_statfatt_art.esercizio = ?,'.$querySelect_fatN.', 0)) as fatN3', [$thisYear - 3]);
+                $fatList->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN '.$querySelect_fatN.' ELSE 0 END) as fatN3', [$thisYear - 3]);
                 break;
             case 4:
-                $fatList->selectRaw('SUM(IF(u_statfatt_art.esercizio = ?,' . $querySelect_fatN . ', 0)) as fatN3', [$thisYear - 3]);
-                $fatList->selectRaw('SUM(IF(u_statfatt_art.esercizio = ?,' . $querySelect_fatN . ', 0)) as fatN4', [$thisYear - 4]);
+                $fatList->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fatN . ' ELSE 0 END) as fatN3', [$thisYear - 3]);
+                $fatList->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fatN . ' ELSE 0 END) as fatN4', [$thisYear - 4]);
                 break;
         }
         if(RedisUser::get('ditta_DB')=='kNet_es' && RedisUser::get('codag')=='A6'){

@@ -7,19 +7,16 @@ use Illuminate\Database\Eloquent\Builder;
 use Carbon\Carbon;
 use RedisUser;
 
-class RitMov extends Model
+class RitMov extends BaseArcaModel
 {
     protected $table = 'rit_mov';
-    protected $connection = '';
     protected $dates = ['ftdatadoc'];
     protected $appends = ['esercizio'];
 
     public function __construct ($attributes = array())
     {
         self::boot();
-        parent::__construct($attributes);
-        //Imposto la Connessione al Database
-        $this->setConnection(RedisUser::get('ditta_DB'));
+        parent::__construct();
     }
 
     protected static function boot()

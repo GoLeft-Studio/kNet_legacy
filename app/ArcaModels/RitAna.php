@@ -6,19 +6,16 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use RedisUser;
 
-class RitAna extends Model
+class RitAna extends BaseArcaModel
 {
     protected $table = 'rit_ana';
     public $timestamps = false;
-    protected $connection = '';
     protected $dates = ['datanasc'];
 
     public function __construct ($attributes = array())
     {
         self::boot();
-        parent::__construct($attributes);
-        //Imposto la Connessione al Database
-        $this->setConnection(RedisUser::get('ditta_DB'));
+        parent::__construct();
     }
 
     protected static function boot()

@@ -6,9 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use RedisUser;
+use knet\Support\UsesCrossConnectionBuilder;
 
 class wModRicFat extends Model
 {
+    use UsesCrossConnectionBuilder;
+
     protected $table = 'w_modricfat';
     protected $dates = ['data_ricezione', 'created_at', 'updated_at', 'deleted_at'];
     protected $fillable = [

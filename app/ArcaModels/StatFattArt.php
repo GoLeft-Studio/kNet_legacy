@@ -8,18 +8,14 @@ use RedisUser;
 
 use Auth;
 
-class StatFattArt extends Model
+class StatFattArt extends BaseArcaModel
 {
     protected $table = 'u_statfatt_art';
     public $timestamps = false;
-    protected $connection = '';
-
     public function __construct($attributes = array())
     {
         self::boot();
-        parent::__construct($attributes);
-        //Imposto la Connessione al Database
-        $this->setConnection(RedisUser::get('ditta_DB'));
+        parent::__construct();
     }
 
     protected static function boot()

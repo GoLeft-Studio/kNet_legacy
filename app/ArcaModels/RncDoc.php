@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Auth;
 use knet\Helpers\RedisUser as RedisUser;
 
-class RncDoc extends Model
+class RncDoc extends BaseArcaModel
 {
     protected $table = 'u_rncdoc';
     public $timestamps = false;
@@ -19,9 +19,7 @@ class RncDoc extends Model
 
     public function __construct($attributes = array())
     {
-        parent::__construct($attributes);
-        //Imposto la Connessione al Database
-        $this->setConnection(RedisUser::get('ditta_DB'));
+        parent::__construct();
     }
 
 

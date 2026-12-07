@@ -1,0 +1,44 @@
+# ============================================================
+# kNet (legacy) — .dockerignore
+# Tiene fuori dal build context ciò che non serve (o che è segreto).
+# ============================================================
+
+# Segreti / configurazione locale
+.env
+.env.*
+!.env.example
+.env.dusk.local
+.env.dusk.testing
+
+# Dipendenze e build (ricostruite negli stage)
+vendor
+node_modules
+public/hot
+
+# VCS e IDE
+.git
+.gitignore
+.gitattributes
+.vscode
+.idea
+*.code-workspace
+
+# Artefatti locali
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/debugbar/*
+bootstrap/cache/*.php
+npm-debug.log
+yarn-error.log
+bash.exe.stackdump
+
+# Documentazione e utility non necessarie a runtime
+howto*.md
+*.md
+!README.md
+tools/
+tests/
+phpunit.xml
+Envoy.blade.php

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Auth;
 use knet\Helpers\RedisUser as RedisUser;
 
-class Dipendenti extends Model
+class Dipendenti extends BaseArcaModel
 {
     protected $table = 'dipendenti';
     public $timestamps = false;
@@ -18,8 +18,6 @@ class Dipendenti extends Model
 
     public function __construct($attributes = array())
     {
-        parent::__construct($attributes);
-        //Imposto la Connessione al Database
-        $this->setConnection(RedisUser::get('ditta_DB'));
+        parent::__construct();
     }
 }

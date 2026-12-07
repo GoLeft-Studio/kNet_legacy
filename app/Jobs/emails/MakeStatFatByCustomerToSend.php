@@ -113,7 +113,7 @@ class MakeStatFatByCustomerToSend implements ShouldQueue
         $querySelect_fatN = ($isPariPeriodo ? $querySelect_fat : 'u_statfatt_art.val_tot');
 
         // Qui costruisco solo la tabella con il fatturato dei clienti
-        $fatList = DB::connection(RedisUser::get('ditta_DB'))->table('u_statfatt_art')
+        $fatList = DB::connection(\knet\Support\DittaConnection::forUser())->table('u_statfatt_art')
         ->join('anagrafe', 'anagrafe.codice', '=', 'u_statfatt_art.codicecf')
         ->leftJoin('settori', 'settori.codice', '=', 'anagrafe.settore')
         ->leftjoin('magart', 'magart.codice', '=', 'u_statfatt_art.codicearti')
@@ -130,36 +130,36 @@ class MakeStatFatByCustomerToSend implements ShouldQueue
         ->selectRaw('MAX(maggrp.descrizion) as descrGruppo')
         ->selectRaw('MAX(u_statfatt_art.prodotto) as tipoProd')
         ->selectRaw('MIN(u_statfatt_art.mese_parz) as meseRif')
-        ->selectRaw('SUM(IF(u_statfatt_art.esercizio = ?,' . $querySelect_qta . ', 0)) as qtaN', [$thisYear])
-        ->selectRaw('MAX(IFNULL(IF(u_statfatt_art.esercizio = ?,(' . $querySelect_fat . ')/(' . $querySelect_qta . '), 0), 0)) as pmN', [$thisYear])
-        ->selectRaw('SUM(IF(u_statfatt_art.esercizio = ?,' . $querySelect_fat . ', 0)) as fatN', [$thisYear])
-        ->selectRaw('SUM(IF(u_statfatt_art.esercizio = ?,' . $querySelect_qtaN . ', 0)) as qtaN1', [$thisYear - 1])
-        ->selectRaw('MAX(IFNULL(IF(u_statfatt_art.esercizio = ?,(' . $querySelect_fatN . ')/(' . $querySelect_qtaN . '), 0), 0)) as pmN1', [$thisYear - 1])
-        ->selectRaw('SUM(IF(u_statfatt_art.esercizio = ?,' . $querySelect_fatN . ', 0)) as fatN1', [$thisYear - 1]);
+        ->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_qta . ' ELSE 0 END) as qtaN', [$thisYear])
+        ->selectRaw('MAX(COALESCE(CASE WHEN u_statfatt_art.esercizio = ? THEN (' . $querySelect_fat . ')/(' . $querySelect_qta . ') ELSE 0 END, 0)) as pmN', [$thisYear])
+        ->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fat . ' ELSE 0 END) as fatN', [$thisYear])
+        ->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_qtaN . ' ELSE 0 END) as qtaN1', [$thisYear - 1])
+        ->selectRaw('MAX(COALESCE(CASE WHEN u_statfatt_art.esercizio = ? THEN (' . $querySelect_fatN . ')/(' . $querySelect_qtaN . ') ELSE 0 END, 0)) as pmN1', [$thisYear - 1])
+        ->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fatN . ' ELSE 0 END) as fatN1', [$thisYear - 1]);
 
         switch ($yearBack) {
             case 2:
-                $fatList->selectRaw('SUM(IF(u_statfatt_art.esercizio = ?,' . $querySelect_qtaN . ', 0)) as qtaN2', [$thisYear - 2]);
-                $fatList->selectRaw('MAX(IFNULL(IF(u_statfatt_art.esercizio = ?,(' . $querySelect_fatN . ')/(' . $querySelect_qtaN . '), 0), 0)) as pmN2', [$thisYear - 2]);
-                $fatList->selectRaw('SUM(IF(u_statfatt_art.esercizio = ?,' . $querySelect_fatN . ', 0)) as fatN2', [$thisYear - 2]);
+                $fatList->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_qtaN . ' ELSE 0 END) as qtaN2', [$thisYear - 2]);
+                $fatList->selectRaw('MAX(COALESCE(CASE WHEN u_statfatt_art.esercizio = ? THEN (' . $querySelect_fatN . ')/(' . $querySelect_qtaN . ') ELSE 0 END, 0)) as pmN2', [$thisYear - 2]);
+                $fatList->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fatN . ' ELSE 0 END) as fatN2', [$thisYear - 2]);
             case 3:
-                $fatList->selectRaw('SUM(IF(u_statfatt_art.esercizio = ?,' . $querySelect_qtaN . ', 0)) as qtaN2', [$thisYear - 2]);
-                $fatList->selectRaw('MAX(IFNULL(IF(u_statfatt_art.esercizio = ?,(' . $querySelect_fatN . ')/(' . $querySelect_qtaN . '), 0), 0)) as pmN2', [$thisYear - 2]);
-                $fatList->selectRaw('SUM(IF(u_statfatt_art.esercizio = ?,' . $querySelect_fatN . ', 0)) as fatN2', [$thisYear - 2]);
-                $fatList->selectRaw('SUM(IF(u_statfatt_art.esercizio = ?,' . $querySelect_qtaN . ', 0)) as qtaN3', [$thisYear - 3]);
-                $fatList->selectRaw('MAX(IFNULL(IF(u_statfatt_art.esercizio = ?,(' . $querySelect_fatN . ')/(' . $querySelect_qtaN . '), 0),0)) as pmN3', [$thisYear - 3]);
-                $fatList->selectRaw('SUM(IF(u_statfatt_art.esercizio = ?,' . $querySelect_fatN . ', 0)) as fatN3', [$thisYear - 3]);
+                $fatList->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_qtaN . ' ELSE 0 END) as qtaN2', [$thisYear - 2]);
+                $fatList->selectRaw('MAX(COALESCE(CASE WHEN u_statfatt_art.esercizio = ? THEN (' . $querySelect_fatN . ')/(' . $querySelect_qtaN . ') ELSE 0 END, 0)) as pmN2', [$thisYear - 2]);
+                $fatList->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fatN . ' ELSE 0 END) as fatN2', [$thisYear - 2]);
+                $fatList->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_qtaN . ' ELSE 0 END) as qtaN3', [$thisYear - 3]);
+                $fatList->selectRaw('MAX(COALESCE(CASE WHEN u_statfatt_art.esercizio = ? THEN (' . $querySelect_fatN . ')/(' . $querySelect_qtaN . ') ELSE 0 END,0)) as pmN3', [$thisYear - 3]);
+                $fatList->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fatN . ' ELSE 0 END) as fatN3', [$thisYear - 3]);
                 break;
             case 4:
-                $fatList->selectRaw('SUM(IF(u_statfatt_art.esercizio = ?,' . $querySelect_qtaN . ', 0)) as qtaN2', [$thisYear - 2]);
-                $fatList->selectRaw('MAX(IFNULL(IF(u_statfatt_art.esercizio = ?,(' . $querySelect_fatN . ')/(' . $querySelect_qtaN . '), 0), 0)) as pmN2', [$thisYear - 2]);
-                $fatList->selectRaw('SUM(IF(u_statfatt_art.esercizio = ?,' . $querySelect_fatN . ', 0)) as fatN2', [$thisYear - 2]);
-                $fatList->selectRaw('SUM(IF(u_statfatt_art.esercizio = ?,' . $querySelect_qtaN . ', 0)) as qtaN3', [$thisYear - 3]);
-                $fatList->selectRaw('MAX(IFNULL(IF(u_statfatt_art.esercizio = ?,(' . $querySelect_fatN . ')/(' . $querySelect_qtaN . '), 0),0)) as pmN3', [$thisYear - 3]);
-                $fatList->selectRaw('SUM(IF(u_statfatt_art.esercizio = ?,' . $querySelect_fatN . ', 0)) as fatN3', [$thisYear - 3]);
-                $fatList->selectRaw('SUM(IF(u_statfatt_art.esercizio = ?,' . $querySelect_qtaN . ', 0)) as qtaN4', [$thisYear - 4]);
-                $fatList->selectRaw('MAX(IFNULL(IF(u_statfatt_art.esercizio = ?,(' . $querySelect_fatN . ')/(' . $querySelect_qtaN . '), 0),0)) as pmN4', [$thisYear - 4]);
-                $fatList->selectRaw('SUM(IF(u_statfatt_art.esercizio = ?,' . $querySelect_fatN . ', 0)) as fatN4', [$thisYear - 4]);
+                $fatList->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_qtaN . ' ELSE 0 END) as qtaN2', [$thisYear - 2]);
+                $fatList->selectRaw('MAX(COALESCE(CASE WHEN u_statfatt_art.esercizio = ? THEN (' . $querySelect_fatN . ')/(' . $querySelect_qtaN . ') ELSE 0 END, 0)) as pmN2', [$thisYear - 2]);
+                $fatList->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fatN . ' ELSE 0 END) as fatN2', [$thisYear - 2]);
+                $fatList->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_qtaN . ' ELSE 0 END) as qtaN3', [$thisYear - 3]);
+                $fatList->selectRaw('MAX(COALESCE(CASE WHEN u_statfatt_art.esercizio = ? THEN (' . $querySelect_fatN . ')/(' . $querySelect_qtaN . ') ELSE 0 END,0)) as pmN3', [$thisYear - 3]);
+                $fatList->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fatN . ' ELSE 0 END) as fatN3', [$thisYear - 3]);
+                $fatList->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_qtaN . ' ELSE 0 END) as qtaN4', [$thisYear - 4]);
+                $fatList->selectRaw('MAX(COALESCE(CASE WHEN u_statfatt_art.esercizio = ? THEN (' . $querySelect_fatN . ')/(' . $querySelect_qtaN . ') ELSE 0 END,0)) as pmN4', [$thisYear - 4]);
+                $fatList->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fatN . ' ELSE 0 END) as fatN4', [$thisYear - 4]);
                 break;
         }
         $fatList->whereRaw('u_statfatt_art.esercizio >= ?', [$thisYear - $yearBack]);

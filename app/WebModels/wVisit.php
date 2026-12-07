@@ -8,10 +8,12 @@ use Illuminate\Support\Facades\DB;
 
 use Spatie\Activitylog\Traits\LogsActivity;
 use RedisUser;
+use knet\Support\UsesCrossConnectionBuilder;
 
 class wVisit extends Model
 {
   use LogsActivity;
+  use UsesCrossConnectionBuilder;
 
   protected $table = 'w_visite';
   protected $dates = ['data', 'created_at', 'updated_at'];
@@ -64,7 +66,10 @@ class wVisit extends Model
             break;
           case 'client':
             static::addGlobalScope('client', function(Builder $builder) {
-                $builder->where('codice', RedisUser::get('codcli'));
+                // Era `where('codice', ...)`: colonna inesistente su w_visite
+                // (la tabella ha `codicecf`). Bug latente, mai emerso perché i
+                // dati di test non avevano utenti con ruolo `client`.
+                $builder->where('codicecf', RedisUser::get('codcli'));
             });
             break;
 

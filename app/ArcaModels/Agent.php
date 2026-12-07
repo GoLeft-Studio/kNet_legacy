@@ -8,19 +8,15 @@ use Illuminate\Database\Eloquent\Builder;
 // use RedisUser;
 use knet\Helpers\RedisUser as RedisUser;
 
-class Agent extends Model
+class Agent extends BaseArcaModel
 {
     protected $table = 'agenti';
     public $timestamps = false;
     protected $primaryKey = 'codice';
     public $incrementing = false;
-    protected $connection = '';
-
     public function __construct ($attributes = array())
     {
-      parent::__construct($attributes);
-      //Imposto la Connessione al Database
-      $this->setConnection(RedisUser::get('ditta_DB'));
+      parent::__construct();
     }
 
     protected static function boot()

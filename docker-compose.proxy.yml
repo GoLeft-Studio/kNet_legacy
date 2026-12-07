@@ -1,0 +1,34 @@
+# ============================================================
+# kNet (legacy) — override per esporre l'app dietro nginx-proxy-manager
+#
+# Uso (in aggiunta al file base):
+#   docker compose -f docker-compose.prod.yml -f docker-compose.proxy.yml up -d
+#   (oppure: ./deploy.sh --with-proxy)
+#
+# Presuppone che la rete Docker `webproxy` esista già (la crea
+# nginx-proxy-manager o il suo stack). In NPM si crea un Proxy Host con:
+#   Forward Hostname/IP: knet-legacy-app
+#   Forward Port:       80
+#   Scheme:             http
+#   (Websockets Support: non serve al legacy)
+#
+# Il container `app` mantiene il nome `knet-prod-app`: il servizio è
+# raggiungibile da NPM tramite l'alias di rete `knet-legacy-app`, così un
+# eventuale cambio di nome container non rompe il proxy.
+#
+# La porta 8090 resta pubblicata: utile per debug diretto e per l'healthcheck
+# dall'host. Se non la si vuole esporre, avviare con
+#   APP_PORT_BIND=127.0.0.1 ./deploy.sh --with-proxy
+# ============================================================
+
+services:
+  app:
+    networks:
+      knet: {}
+      webproxy:
+        aliases:
+          - knet-legacy-app
+
+networks:
+  webproxy:
+    external: true
