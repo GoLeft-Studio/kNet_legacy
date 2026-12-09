@@ -17,6 +17,31 @@
 
 @section('main-content')
 
+{{-- Comunicazione di servizio: visibile a tutti tranne client/user/supplier --}}
+@if (!in_array(RedisUser::get('role'), ['client', 'user', 'supplier']))
+<div class="row">
+  <div class="container">
+    <div class="col-lg-12">
+      <div class="callout callout-info">
+        <h4><i class="fa fa-info-circle"></i> {{ trans('home.noticeTitle') }}</h4>
+        <p>{{ trans('home.noticeIntro') }}</p>
+        <ul>
+          @foreach (trans('home.noticePoints') as $point)
+            <li>{{ $point }}</li>
+          @endforeach
+        </ul>
+        <p class="text-bold">{{ trans('home.noticeOutro') }}</p>
+        <p>
+          <a href="https://kdev.kronakoblenz.it" target="_blank" rel="noopener" class="btn btn-sm btn-info">
+            <i class="fa fa-external-link"></i> kdev.kronakoblenz.it
+          </a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+@endif
+
 	<br><br><br>
 
 @if (!in_array(RedisUser::get('role'), ['user', 'quality']))
