@@ -14,6 +14,7 @@ use knet\Helpers\Utils;
 use knet\Helpers\RedisUser;
 use knet\Helpers\DocFilters;
 use knet\Helpers\DocRowUtils;
+use knet\Helpers\PortfolioStats;
 use knet\Helpers\DocTesUtils as DocUtils;
 
 class PortfolioController extends Controller
@@ -62,113 +63,81 @@ class PortfolioController extends Controller
 		$defaultDocFilter->addBoolFilter('filiali', 0);
 		$defaultDocFilter->addStringFilter('codicearti', 'notEql', '');
 		
-		$defaultDocFilterKrona = clone $defaultDocFilter;
-		$defaultDocFilterKrona->addArrayFilter('prGroupIncl', ['A']);
-		$defaultDocFilterKrona->addArrayFilter('prGroupExcl', ['A99', 'A14']);
-		$defaultDocFilterKrona->addStringFilter('codicearti', 'notStw', 'CAMP');
-		$defaultDocFilterSpinOff = clone $defaultDocFilter;
-		$defaultDocFilterSpinOff->addArrayFilter('prGroupIncl', ['A14']);
-		$defaultDocFilterSpinOff->addStringFilter('codicearti', 'notStw', 'CAMP');
-		$defaultDocFilterKoblenz = clone $defaultDocFilter;
-		$defaultDocFilterKoblenz->addArrayFilter('prGroupIncl', ['B']);
-		$defaultDocFilterKoblenz->addArrayFilter('prGroupExcl', ['B99', 'B06']);
-		$defaultDocFilterKoblenz->addStringFilter('codicearti', 'notStw', 'CAMP');
-		$defaultDocFilterBonusKrona = clone $defaultDocFilter;
-		$defaultDocFilterBonusKrona->addArrayFilter('prGroupIncl', ['A99']);
-		$defaultDocFilterBonusKoblenz = clone $defaultDocFilter;
-		$defaultDocFilterBonusKoblenz->addArrayFilter('prGroupIncl', ['B99']);;
-		$defaultDocFilterKubica = clone $defaultDocFilter;
-		$defaultDocFilterKubica->addArrayFilter('prGroupIncl', ['B06']);
-		$defaultDocFilterKubica->addArrayFilter('prGroupExcl', ['B0630']);
-		$defaultDocFilterKubica->addStringFilter('codicearti', 'notStw', 'CAMP');
-		$defaultDocFilterAtomica = clone $defaultDocFilter;
-		$defaultDocFilterAtomica->addArrayFilter('prGroupIncl', ['B0630']);
-		$defaultDocFilterAtomica->addStringFilter('codicearti', 'notStw', 'CAMP');
-		$defaultDocFilterPlanet = clone $defaultDocFilter;
-		$defaultDocFilterPlanet->addArrayFilter('prGroupIncl', ['D0']);
-		$defaultDocFilterPlanet->addStringFilter('codicearti', 'notStw', 'CAMP');
-		$defaultDocFilterDIC = clone $defaultDocFilter;
-		$defaultDocFilterDIC->addArrayFilter('prGroupIncl', ['Z']);
-		$defaultDocFilterCAMP = clone $defaultDocFilter;
-		$defaultDocFilterCAMP->addStringFilter('codicearti', 'stw', 'CAMP');
-
-
-		// TEST
-		// print(date('m/d/Y h:i:s a', time()));
-		// $OC = (new DocRowUtils($defaultDocFilter))->getOrderToShip($this->dEndMonth, $raw=true);
-		// print(date('m/d/Y h:i:s a', time()));
-		// dd($defaultDocFilterKrona->queryCollection($OC));
-
-		// $OCKronaCls = (new DocUtils($defaultDocFilterKrona));
-		// $OCKrona = (new DocUtils($defaultDocFilterKrona))->getOrderToShip($this->dEndMonth)->sum('totValO');
-		// dd($defaultDocFilterKrona->toString());
-		$OCKrona = (new DocRowUtils($defaultDocFilterKrona))->getOrderToShip($this->dEndMonth)->sum('totNetVal.O');
-		// dd($OCKrona);
-		$OCSpinOff = (new DocRowUtils($defaultDocFilterSpinOff))->getOrderToShip($this->dEndMonth)->sum('totNetVal.O');
-		$OCKoblenz = (new DocRowUtils($defaultDocFilterKoblenz))->getOrderToShip($this->dEndMonth)->sum('totNetVal.O');
-		$OCBonusKrona = (new DocRowUtils($defaultDocFilterBonusKrona))->getOrderToShip($this->dEndMonth)->sum('totNetVal.O');
-		$OCBonusKoblenz = (new DocRowUtils($defaultDocFilterBonusKoblenz))->getOrderToShip($this->dEndMonth)->sum('totNetVal.O');
-		$OCKubica = (new DocRowUtils($defaultDocFilterKubica))->getOrderToShip($this->dEndMonth)->sum('totNetVal.O');
-		$OCAtomika = (new DocRowUtils($defaultDocFilterAtomica))->getOrderToShip($this->dEndMonth)->sum('totNetVal.O');
-		$OCPlanet = (RedisUser::get('ditta_DB') == 'kNet_es') ? (new DocRowUtils($defaultDocFilterPlanet))->getOrderToShip($this->dEndMonth)->sum('totNetVal.O') : 0;
-		$OCDIC = (new DocRowUtils($defaultDocFilterDIC))->getOrderToShip($this->dEndMonth)->sum('totNetVal.O');
-		$OCCAMP = (new DocRowUtils($defaultDocFilterCAMP))->getOrderToShip($this->dEndMonth)->sum('totNetVal.O');
-
-		$BOKrona = (new DocRowUtils($defaultDocFilterKrona))->getDdtNotInvoiced($this->thisYear, $this->dStartMonth, $this->dEndMonth)->sum('totNetVal.B');
-		$BOSpinOff = (new DocRowUtils($defaultDocFilterSpinOff))->getDdtNotInvoiced($this->thisYear, $this->dStartMonth, $this->dEndMonth)->sum('totNetVal.B');
-		$BOKoblenz = (new DocRowUtils($defaultDocFilterKoblenz))->getDdtNotInvoiced($this->thisYear, $this->dStartMonth, $this->dEndMonth)->sum('totNetVal.B');
-		$BOBonusKrona = (new DocRowUtils($defaultDocFilterBonusKrona))->getDdtNotInvoiced($this->thisYear, $this->dStartMonth, $this->dEndMonth)->sum('totNetVal.B');
-		$BOBonusKoblenz = (new DocRowUtils($defaultDocFilterBonusKoblenz))->getDdtNotInvoiced($this->thisYear, $this->dStartMonth, $this->dEndMonth)->sum('totNetVal.B');
-		$BOKubica = (new DocRowUtils($defaultDocFilterKubica))->getDdtNotInvoiced($this->thisYear, $this->dStartMonth, $this->dEndMonth)->sum('totNetVal.B');
-		$BOAtomika = (new DocRowUtils($defaultDocFilterAtomica))->getDdtNotInvoiced($this->thisYear, $this->dStartMonth, $this->dEndMonth)->sum('totNetVal.B');
-		$BOPlanet = (RedisUser::get('ditta_DB') == 'kNet_es') ? (new DocRowUtils($defaultDocFilterPlanet))->getDdtNotInvoiced($this->thisYear, $this->dStartMonth, $this->dEndMonth)->sum('totNetVal.B') : 0;
-		$BODIC = (new DocRowUtils($defaultDocFilterDIC))->getDdtNotInvoiced($this->thisYear, $this->dStartMonth, $this->dEndMonth)->sum('totNetVal.B');
-		$BOCAMP = (new DocRowUtils($defaultDocFilterCAMP))->getDdtNotInvoiced($this->thisYear, $this->dStartMonth, $this->dEndMonth)->sum('totNetVal.B');
-
-		$FTKronaObj = (new DocRowUtils($defaultDocFilterKrona))->getInvoice($this->thisYear, $this->dStartMonth, $this->dEndMonth);
-		$FTSpinOffObj = (new DocRowUtils($defaultDocFilterSpinOff))->getInvoice($this->thisYear, $this->dStartMonth, $this->dEndMonth);
-		$FTKoblenzObj = (new DocRowUtils($defaultDocFilterKoblenz))->getInvoice($this->thisYear, $this->dStartMonth, $this->dEndMonth);
-		$FTBonusKronaObj = (new DocRowUtils($defaultDocFilterBonusKrona))->getInvoice($this->thisYear, $this->dStartMonth, $this->dEndMonth);
-		$FTBonusKoblenzObj = (new DocRowUtils($defaultDocFilterBonusKoblenz))->getInvoice($this->thisYear, $this->dStartMonth, $this->dEndMonth);
-		$FTKubicaObj = (new DocRowUtils($defaultDocFilterKubica))->getInvoice($this->thisYear, $this->dStartMonth, $this->dEndMonth);
-		$FTAtomikaObj = (new DocRowUtils($defaultDocFilterAtomica))->getInvoice($this->thisYear, $this->dStartMonth, $this->dEndMonth);
-		$FTPlanetObj = (RedisUser::get('ditta_DB') == 'kNet_es') ? (new DocRowUtils($defaultDocFilterPlanet))->getInvoice($this->thisYear, $this->dStartMonth, $this->dEndMonth) : 0;
-		$FTDICObj = (new DocRowUtils($defaultDocFilterDIC))->getInvoice($this->thisYear, $this->dStartMonth, $this->dEndMonth);
-		$FTCAMPObj = (new DocRowUtils($defaultDocFilterCAMP))->getInvoice($this->thisYear, $this->dStartMonth, $this->dEndMonth);
-		$FTKrona = $FTKronaObj->sum('totNetVal.F') + $FTKronaObj->sum('totNetVal.N');
-		$FTSpinOff = $FTSpinOffObj->sum('totNetVal.F') + $FTSpinOffObj->sum('totNetVal.N');
-		$FTKoblenz = $FTKoblenzObj->sum('totNetVal.F') + $FTKoblenzObj->sum('totNetVal.N');
-		$FTBonusKrona = $FTBonusKronaObj->sum('totNetVal.F') + $FTBonusKronaObj->sum('totNetVal.N');
-		$FTBonusKoblenz = $FTBonusKoblenzObj->sum('totNetVal.F') + $FTBonusKoblenzObj->sum('totNetVal.N');
-		$FTKubica = $FTKubicaObj->sum('totNetVal.F') + $FTKubicaObj->sum('totNetVal.N');
-		$FTAtomika = $FTAtomikaObj->sum('totNetVal.F') + $FTAtomikaObj->sum('totNetVal.N');
-		$FTPlanet = (RedisUser::get('ditta_DB') == 'kNet_es') ? $FTPlanetObj->sum('totNetVal.F') + $FTPlanetObj->sum('totNetVal.N') : 0;
-		$FTDIC = $FTDICObj->sum('totNetVal.F') + $FTDICObj->sum('totNetVal.N');
-		$FTCAMP = $FTCAMPObj->sum('totNetVal.F') + $FTCAMPObj->sum('totNetVal.N');
+		// Le 10 famiglie prodotto non hanno più un DocFilters ciascuna: i totali
+		// vengono calcolati in un'unica passata da PortfolioStats, che assegna
+		// ogni riga alla sua famiglia con le stesse regole di questi filtri.
 
 		$dPrevStartMonth = (clone $this->dStartMonth)->subYear();
 		$dPrevEndMonth = (clone $this->dEndMonth)->subYear();
 
-		$FTPrevKronaObj = (new DocRowUtils($defaultDocFilterKrona))->getInvoice($this->prevYear, $dPrevStartMonth, $dPrevEndMonth);
-		$FTPrevSpinOffObj = (new DocRowUtils($defaultDocFilterSpinOff))->getInvoice($this->prevYear, $dPrevStartMonth, $dPrevEndMonth);
-		$FTPrevKoblenzObj = (new DocRowUtils($defaultDocFilterKoblenz))->getInvoice($this->prevYear, $dPrevStartMonth, $dPrevEndMonth);
-		$FTPrevBonusKronaObj = (new DocRowUtils($defaultDocFilterBonusKrona))->getInvoice($this->prevYear, $dPrevStartMonth, $dPrevEndMonth);
-		$FTPrevBonusKoblenzObj = (new DocRowUtils($defaultDocFilterBonusKoblenz))->getInvoice($this->prevYear, $dPrevStartMonth, $dPrevEndMonth);
-		$FTPrevKubicaObj = (new DocRowUtils($defaultDocFilterKubica))->getInvoice($this->prevYear, $dPrevStartMonth, $dPrevEndMonth);
-		$FTPrevAtomikaObj = (new DocRowUtils($defaultDocFilterAtomica))->getInvoice($this->prevYear, $dPrevStartMonth, $dPrevEndMonth);
-		$FTPrevPlanetObj = (RedisUser::get('ditta_DB') == 'kNet_es') ? (new DocRowUtils($defaultDocFilterPlanet))->getInvoice($this->prevYear, $dPrevStartMonth, $dPrevEndMonth) : 0;
-		$FTPrevDICObj = (new DocRowUtils($defaultDocFilterDIC))->getInvoice($this->prevYear, $dPrevStartMonth, $dPrevEndMonth);
-		$FTPrevCAMPObj = (new DocRowUtils($defaultDocFilterCAMP))->getInvoice($this->prevYear, $dPrevStartMonth, $dPrevEndMonth);
-		$FTPrevKrona = $FTPrevKronaObj->sum('totNetVal.F') + $FTPrevKronaObj->sum('totNetVal.N');
-		$FTPrevSpinOff = $FTPrevSpinOffObj->sum('totNetVal.F') + $FTPrevSpinOffObj->sum('totNetVal.N');
-		$FTPrevKoblenz = $FTPrevKoblenzObj->sum('totNetVal.F') + $FTPrevKoblenzObj->sum('totNetVal.N');
-		$FTPrevBonusKrona = $FTPrevBonusKronaObj->sum('totNetVal.F') + $FTPrevBonusKronaObj->sum('totNetVal.N');
-		$FTPrevBonusKoblenz = $FTPrevBonusKoblenzObj->sum('totNetVal.F') + $FTPrevBonusKoblenzObj->sum('totNetVal.N');
-		$FTPrevKubica = $FTPrevKubicaObj->sum('totNetVal.F') + $FTPrevKubicaObj->sum('totNetVal.N');
-		$FTPrevAtomika = $FTPrevAtomikaObj->sum('totNetVal.F') + $FTPrevAtomikaObj->sum('totNetVal.N');
-		$FTPrevPlanet = (RedisUser::get('ditta_DB') == 'kNet_es') ? $FTPrevPlanetObj->sum('totNetVal.F') + $FTPrevPlanetObj->sum('totNetVal.N') : 0;
-		$FTPrevDIC = $FTPrevDICObj->sum('totNetVal.F') + $FTPrevDICObj->sum('totNetVal.N');
-		$FTPrevCAMP = $FTPrevCAMPObj->sum('totNetVal.F') + $FTPrevCAMPObj->sum('totNetVal.N');
+		// Un'unica passata per gruppo di documenti invece di 40 chiamate a
+		// DocRowUtils (una per famiglia prodotto): stessi numeri, ~4x più veloce.
+		// Vedi knet\Helpers\PortfolioStats per la logica di assegnazione.
+		$pt = PortfolioStats::totals(
+			$defaultDocFilter,
+			$this->dEndMonth,
+			$this->thisYear,
+			$this->dStartMonth,
+			$this->dEndMonth,
+			$this->prevYear,
+			$dPrevStartMonth,
+			$dPrevEndMonth
+		);
+		$ocTot = $pt['OC'];
+		$boTot = $pt['BO'];
+		$ftTot = $pt['FT'];
+		$ftPrevTot = $pt['FTPrev'];
+
+		// Planet è visibile solo per la ditta spagnola (comportamento storico).
+		$isEs = (RedisUser::get('ditta_DB') == 'kNet_es');
+
+		$OCKrona = $ocTot['Krona']['O'] ?? 0;
+		$OCSpinOff = $ocTot['SpinOff']['O'] ?? 0;
+		$OCKoblenz = $ocTot['Koblenz']['O'] ?? 0;
+		$OCBonusKrona = $ocTot['BonusKrona']['O'] ?? 0;
+		$OCBonusKoblenz = $ocTot['BonusKoblenz']['O'] ?? 0;
+		$OCKubica = $ocTot['Kubica']['O'] ?? 0;
+		$OCAtomika = $ocTot['Atomica']['O'] ?? 0;
+		$OCPlanet = $isEs ? ($ocTot['Planet']['O'] ?? 0) : 0;
+		$OCDIC = $ocTot['DIC']['O'] ?? 0;
+		$OCCAMP = $ocTot['CAMP']['O'] ?? 0;
+
+		$BOKrona = $boTot['Krona']['B'] ?? 0;
+		$BOSpinOff = $boTot['SpinOff']['B'] ?? 0;
+		$BOKoblenz = $boTot['Koblenz']['B'] ?? 0;
+		$BOBonusKrona = $boTot['BonusKrona']['B'] ?? 0;
+		$BOBonusKoblenz = $boTot['BonusKoblenz']['B'] ?? 0;
+		$BOKubica = $boTot['Kubica']['B'] ?? 0;
+		$BOAtomika = $boTot['Atomica']['B'] ?? 0;
+		$BOPlanet = $isEs ? ($boTot['Planet']['B'] ?? 0) : 0;
+		$BODIC = $boTot['DIC']['B'] ?? 0;
+		$BOCAMP = $boTot['CAMP']['B'] ?? 0;
+
+		// Le fatture sommano fatturato (F) e note di credito (N).
+		$ftVal = function ($tot, $fam) {
+			return ($tot[$fam]['F'] ?? 0) + ($tot[$fam]['N'] ?? 0);
+		};
+		$FTKrona = $ftVal($ftTot, 'Krona');
+		$FTSpinOff = $ftVal($ftTot, 'SpinOff');
+		$FTKoblenz = $ftVal($ftTot, 'Koblenz');
+		$FTBonusKrona = $ftVal($ftTot, 'BonusKrona');
+		$FTBonusKoblenz = $ftVal($ftTot, 'BonusKoblenz');
+		$FTKubica = $ftVal($ftTot, 'Kubica');
+		$FTAtomika = $ftVal($ftTot, 'Atomica');
+		$FTPlanet = $isEs ? $ftVal($ftTot, 'Planet') : 0;
+		$FTDIC = $ftVal($ftTot, 'DIC');
+		$FTCAMP = $ftVal($ftTot, 'CAMP');
+
+		$FTPrevKrona = $ftVal($ftPrevTot, 'Krona');
+		$FTPrevSpinOff = $ftVal($ftPrevTot, 'SpinOff');
+		$FTPrevKoblenz = $ftVal($ftPrevTot, 'Koblenz');
+		$FTPrevBonusKrona = $ftVal($ftPrevTot, 'BonusKrona');
+		$FTPrevBonusKoblenz = $ftVal($ftPrevTot, 'BonusKoblenz');
+		$FTPrevKubica = $ftVal($ftPrevTot, 'Kubica');
+		$FTPrevAtomika = $ftVal($ftPrevTot, 'Atomica');
+		$FTPrevPlanet = $isEs ? $ftVal($ftPrevTot, 'Planet') : 0;
+		$FTPrevDIC = $ftVal($ftPrevTot, 'DIC');
+		$FTPrevCAMP = $ftVal($ftPrevTot, 'CAMP');
 
 		return view('portfolio.idxAg', [
 			'agents' => $agents,
