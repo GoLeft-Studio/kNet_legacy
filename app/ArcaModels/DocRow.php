@@ -23,7 +23,9 @@ class DocRow extends BaseArcaModel
 
       if(RedisUser::get('ditta_DB')=='kNet_es' && RedisUser::get('codag')=='A6'){
         static::addGlobalScope('agent', function (Builder $builder) {
-          $builder->where('gruppo', 'like', 'A%')->orWhere('gruppo', '');
+          // qualificato: la query può essere joinata con doctes e 'gruppo'
+          // esiste anche lì (PostgreSQL: 42702 Ambiguous column)
+          $builder->where('docrig.gruppo', 'like', 'A%')->orWhere('docrig.gruppo', '');
         });
       } 
   }

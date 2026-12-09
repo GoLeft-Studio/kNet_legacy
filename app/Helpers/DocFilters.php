@@ -196,43 +196,43 @@ class DocFilters
                             break;
                         case 'ommerce':
                             $query->whereHas('docrow', function ($docRow) use ($filter) {
-                                $docRow->where('ommerce', $filter->get());
+                                $docRow->where('docrig.ommerce', $filter->get());
                             });
                             break;
                         case 'quantita':
                             $query->whereHas('docrow', function ($docRow) use ($filter) {
-                                $docRow->where('quantita', $filter->getOp(), $filter->get());
+                                $docRow->where('docrig.quantita', $filter->getOp(), $filter->get());
                             });
                             break;
                         case 'evaso':
                             if($filter->get()){
                                 $query->whereHas('docrow', function ($docRow) use ($filter) {
-                                    $docRow->where('quantitare', '=', 0);
+                                    $docRow->where('docrig.quantitare', '=', 0);
                                 });
                             } else {
                                 $query->whereHas('docrow', function ($docRow) use ($filter) {
-                                    $docRow->where('quantitare', '>', 0);
+                                    $docRow->where('docrig.quantitare', '>', 0);
                                 });
                             }
                             break;
                         case 'quantitare':
                             $query->whereHas('docrow', function ($docRow) use ($filter) {
-                                $docRow->where('quantitare', $filter->getOp(), $filter->get());
+                                $docRow->where('docrig.quantitare', $filter->getOp(), $filter->get());
                             });
                             break;
                         case 'codicearti':
                             $query->whereHas('docrow', function ($docRow) use ($filter) {
-                                $docRow->where('codicearti', $filter->getOp(), $filter->get());
+                                $docRow->where('docrig.codicearti', $filter->getOp(), $filter->get());
                             });
                             break;
                         case 'prGroupIncl':
                             $query->whereHas('docrow', function ($docRow) use ($filter) {
                                 $docRow->where(function ($q) use ($filter) {
                                     $grupIn = $filter->get();
-                                    $q->where('gruppo', 'like', $grupIn[0] . '%');
+                                    $q->where('docrig.gruppo', 'like', $grupIn[0] . '%');
                                     if (count($grupIn) > 1) {
                                         for ($i = 1; $i < count($grupIn); $i++) {
-                                            $q->orWhere('gruppo', 'like', $grupIn[$i] . '%');
+                                            $q->orWhere('docrig.gruppo', 'like', $grupIn[$i] . '%');
                                         }
                                     }
                                 });
@@ -242,10 +242,10 @@ class DocFilters
                             $query->whereHas('docrow', function ($docRow) use ($filter) {
                                 $docRow->where(function ($q) use ($filter) {
                                     $grupIn = $filter->get();
-                                    $q->where('gruppo', 'NOT LIKE', $grupIn[0] . '%');
+                                    $q->where('docrig.gruppo', 'NOT LIKE', $grupIn[0] . '%');
                                     if (count($grupIn) > 1) {
                                         for ($i = 1; $i < count($grupIn); $i++) {
-                                            $q->orWhere('gruppo', 'NOT LIKE', $grupIn[$i] . '%');
+                                            $q->orWhere('docrig.gruppo', 'NOT LIKE', $grupIn[$i] . '%');
                                         }
                                     }
                                 });
@@ -253,22 +253,22 @@ class DocFilters
                             break;
                         case 'codArtIncl':
                             $query->whereHas('docrow', function ($docRow) use ($filter) {
-                                $docRow->whereIn('codicearti', $filter->get());
+                                $docRow->whereIn('docrig.codicearti', $filter->get());
                             });
                             break;
                         case 'codArtExcl':
                             $query->whereHas('docrow', function ($docRow) use ($filter) {
-                                $docRow->whereNotIn('codicearti', $filter->get());
+                                $docRow->whereNotIn('docrig.codicearti', $filter->get());
                             });
                             break;
                         case 'dataconseg':
                             $query->whereHas('docrow', function ($docRow) use ($filter) {
-                                $docRow->where('dataconseg', $filter->getOp(), $filter->get());
+                                $docRow->where('docrig.dataconseg', $filter->getOp(), $filter->get());
                             });
                             break;
                         case 'u_dtpronto':
                             $query->whereHas('docrow', function ($docRow) use ($filter) {
-                                $docRow->where('u_dtpronto', $filter->getOp(), $filter->get());
+                                $docRow->where('docrig.u_dtpronto', $filter->getOp(), $filter->get());
                             });
                             break;
                         case 'ragsoc':
@@ -357,32 +357,32 @@ class DocFilters
                             });
                             break;
                         case 'ommerce':
-                            $query->where('ommerce', $filter->get());
+                            $query->where('docrig.ommerce', $filter->get());
                             break;
                         case 'quantita':
-                            $query->where('quantita', $filter->getOp(), $filter->get());
+                            $query->where('docrig.quantita', $filter->getOp(), $filter->get());
                             break;
                         case 'evaso':
                             if($filter->get()){
-                                $query->where('quantitare', '=', 0);
+                                $query->where('docrig.quantitare', '=', 0);
                             } else {
-                                $query->where('quantitare', '>', 0);
+                                $query->where('docrig.quantitare', '>', 0);
                             }
                             break;
                         case 'quantitare':
-                            $query->where('quantitare', $filter->getOp(), $filter->get());
+                            $query->where('docrig.quantitare', $filter->getOp(), $filter->get());
                             break;
                         case 'codicearti':
-                            $query->where('codicearti', $filter->getOp(), $filter->get());
+                            $query->where('docrig.codicearti', $filter->getOp(), $filter->get());
                             break;
                         case 'prGroupIncl':
                             $grupIn = $filter->get();
                             if (!empty($grupIn)) {
                                 $query->where(function ($q) use ($grupIn) {
-                                    $q->where('gruppo', 'like', $grupIn[0] . '%');
+                                    $q->where('docrig.gruppo', 'like', $grupIn[0] . '%');
                                     if (count($grupIn) > 1) {
                                         for ($i = 1; $i < count($grupIn); $i++) {
-                                            $q->orWhere('gruppo', 'like', $grupIn[$i] . '%');
+                                            $q->orWhere('docrig.gruppo', 'like', $grupIn[$i] . '%');
                                         }
                                     }
                                 });
@@ -392,35 +392,35 @@ class DocFilters
                             $grupNotIn = $filter->get();
                             if (!empty($grupNotIn)) {
                                 $query->where(function ($q) use ($grupNotIn) {
-                                    $q->where('gruppo', 'NOT LIKE', $grupNotIn[0] . '%');
+                                    $q->where('docrig.gruppo', 'NOT LIKE', $grupNotIn[0] . '%');
                                     if (count($grupNotIn) > 1) {
                                         for ($i = 1; $i < count($grupNotIn); $i++) {
-                                            $q->where('gruppo', 'NOT LIKE', $grupNotIn[$i] . '%');
+                                            $q->where('docrig.gruppo', 'NOT LIKE', $grupNotIn[$i] . '%');
                                         }
                                     }
                                 });
                             }
                             break;
                         case 'codArtIncl':
-                            $query->whereIn('codicearti', $filter->get());
+                            $query->whereIn('docrig.codicearti', $filter->get());
                             break;
                         case 'codArtExcl':
-                            $query->whereNotIn('codicearti', $filter->get());
+                            $query->whereNotIn('docrig.codicearti', $filter->get());
                             break;
                         case 'dataconseg':
                             if ($filter->getOp() == 'between') {
-                                $query->whereBetween('dataconseg', $filter->get());
+                                $query->whereBetween('docrig.dataconseg', $filter->get());
                             } else {
-                                $query->where('dataconseg', $filter->getOp(), $filter->get());
+                                $query->where('docrig.dataconseg', $filter->getOp(), $filter->get());
                             }
                             break;
                         case 'u_dtpronto':
                             if ($filter->getOp() == 'between') {
-                                $query->whereBetween('u_dtpronto', $filter->get());
+                                $query->whereBetween('docrig.u_dtpronto', $filter->get());
                             } else {
-                                $query->where('u_dtpronto', $filter->getOp(), $filter->get());
+                                $query->where('docrig.u_dtpronto', $filter->getOp(), $filter->get());
                             }
-                            // $query->where('u_dtpronto', $filter->getOp(), $filter->get());
+                            // $query->where('docrig.u_dtpronto', $filter->getOp(), $filter->get());
                             break;
                         case 'ragsoc':
                             $query->whereHas('doccli', function ($docCli) use ($filter) {

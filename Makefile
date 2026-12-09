@@ -7,7 +7,7 @@
 PROD_COMPOSE := docker compose -f docker-compose.prod.yml
 DEV_COMPOSE  := docker compose -f docker-compose.dev.yml
 
-.PHONY: help deploy build up up-proxy down restart ps logs logs-queue logs-emails \
+.PHONY: help deploy build up up-proxy down restart ps logs logs-app logs-queue logs-emails \
         logs-scheduler shell artisan optimize migrate storage-link mysql-shell \
         mysql-lan redis-cli mailpit clean \
         dev-up dev-down dev-build dev-logs dev-shell dev-artisan dev-migrate \
@@ -42,6 +42,9 @@ ps: ## Stato dei servizi
 
 logs: ## Log di tutti i servizi (follow)
 	$(PROD_COMPOSE) logs -f
+
+logs-app: ## Log applicativo Laravel (storage/logs/laravel.log), follow
+	@$(PROD_COMPOSE) exec -T app sh -c 'mkdir -p storage/logs; touch storage/logs/laravel.log; tail -n 200 -F storage/logs/laravel.log'
 
 logs-queue: ## Log dei worker della coda `jobs` (knet-jobs)
 	$(PROD_COMPOSE) logs -f queue-jobs

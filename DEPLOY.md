@@ -186,6 +186,11 @@ deploy a metà silenzioso. Gli unici passi "tolleranti" sono la connessione ERP
 
 ## 8. Note tecniche
 
+* **Log applicativo**: `storage/` è un volume condiviso da `app`, `queue-jobs`,
+  `queue-emails` e `scheduler`, quindi `storage/logs/laravel.log` contiene anche
+  gli errori dei job e dei comandi schedulati. Si legge con `make logs-app`
+  (equivalente a `tail -F` nel container `app`). L'access log e gli errori di
+  PHP-FPM invece vanno su stdout, quindi `make logs`.
 * **Migrazioni**: `artisan migrate` non entra nelle sottocartelle. Le
   migrazioni di `database/migrations/kNet_Audit/` sono eseguite a parte
   (`--path`), su `--database=kNet_Audit`. La cartella
@@ -213,6 +218,7 @@ deploy a metà silenzioso. Gli unici passi "tolleranti" sono la connessione ERP
 make deploy            # = ./deploy.sh
 make deploy-proxy      # = ./deploy.sh --with-proxy
 make logs              # log di tutti i servizi (follow)
+make logs-app          # log applicativo di Laravel (storage/logs/laravel.log)
 make logs-queue        # worker coda `jobs`   (2 processi)
 make logs-emails       # worker coda `emails` (2 processi)
 make ps                # stato dei container
