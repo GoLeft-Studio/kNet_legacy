@@ -65,18 +65,18 @@ class StFattArtController extends Controller
             ->join('anagrafe', 'anagrafe.codice', '=', 'u_statfatt_art.codicecf')
             ->leftJoin('settori', 'settori.codice', '=', 'anagrafe.settore')
             ->select('u_statfatt_art.codicecf')
-            ->selectRaw('MAX(anagrafe.descrizion) as ragionesociale, MAX(settori.descrizion) as settore, MIN(u_statfatt_art.mese_parz) as meseRif')
-            ->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fat . ' ELSE 0 END) as fatN', [$thisYear])
-            ->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fatN . ' ELSE 0 END) as fatN1', [$thisYear-1])
-            ->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fatN . ' ELSE 0 END) as fatN2', [$thisYear-2]);
+            ->selectRaw('MAX(anagrafe.descrizion) as ragionesociale, MAX(settori.descrizion) as settore, MIN(u_statfatt_art.mese_parz) as "meseRif"')
+            ->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fat . ' ELSE 0 END) as "fatN"', [$thisYear])
+            ->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fatN . ' ELSE 0 END) as "fatN1"', [$thisYear-1])
+            ->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fatN . ' ELSE 0 END) as "fatN2"', [$thisYear-2]);
         
         switch ($yearBack) {
             case 3:
-                $fatList->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN '.$querySelect_fatN.' ELSE 0 END) as fatN3', [$thisYear - 3]);
+                $fatList->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN '.$querySelect_fatN.' ELSE 0 END) as "fatN3"', [$thisYear - 3]);
                 break;
             case 4:
-                $fatList->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fatN . ' ELSE 0 END) as fatN3', [$thisYear - 3]);
-                $fatList->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fatN . ' ELSE 0 END) as fatN4', [$thisYear - 4]);
+                $fatList->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fatN . ' ELSE 0 END) as "fatN3"', [$thisYear - 3]);
+                $fatList->selectRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fatN . ' ELSE 0 END) as "fatN4"', [$thisYear - 4]);
                 break;
         }
         if(RedisUser::get('ditta_DB')=='kNet_es' && RedisUser::get('codag')=='A6'){
@@ -104,7 +104,7 @@ class StFattArtController extends Controller
             $fatList->whereIn('u_statfatt_art.prodotto', ['KRONA', 'KOBLENZ', 'KUBIKA', 'PLANET']);
         }
         $fatList->groupBy('codicecf');
-        $fatList->havingRaw('fatN >= ?', [$limitVal]);
+        $fatList->havingRaw('SUM(CASE WHEN u_statfatt_art.esercizio = ? THEN ' . $querySelect_fat . ' ELSE 0 END) >= ?', [$thisYear, $limitVal]);
         $fatList=$fatList->get();
 
         $meseRif = $meseSelected ? $meseSelected : ($fatList->first() ? $fatList->first()->meseRif : Carbon::now()->month);

@@ -36,7 +36,7 @@ class SchedaScadController extends Controller
                 'datafatt', 'datascad', 'codcf', 'tipomod', 
                 'tipo', 'insoluto', 'u_insoluto', 'pagato', 
                 'impeffval', 'importopag', 'idragg', 'tipoacc',
-                'impprovlit', 'impprovliq', 'liquidate', DB::raw('extract(month from datafatt) as Mese')
+                'impprovlit', 'impprovliq', 'liquidate', DB::raw('extract(month from datafatt) as "Mese"')
               )
               ->whereBetween('datafatt', array($startDate, $endDateFT))
               ->where(function ($q) use ($startDate, $endDateScad) {
@@ -107,9 +107,10 @@ class SchedaScadController extends Controller
           ->selectRaw('MIN(0) as u_insoluto')
           ->selectRaw('MIN(1) as pagato')
           ->selectRaw('SUM(docrig.prezzotot) as impeffval')
-          ->selectRaw('SUM(ROUND((docrig.prezzotot*docrig.provv)/100,2)) as impprovlit')
+          // MySQL castava implicitamente '' → 0: su PG serve un cast esplicito (e '' non è un numeric valido)
+          ->selectRaw('SUM(ROUND(((docrig.prezzotot*(NULLIF(TRIM(docrig.provv), \'\')::numeric))/100)::numeric, 2)) as impprovlit')
           ->selectRaw('MAX(CASE WHEN doctes.numrighepr = 0 THEN 1 ELSE 0 END) as liquidate')
-          ->selectRaw('MAX(extract(month from doctes.datadoc)) as Mese')
+          ->selectRaw('MAX(extract(month from doctes.datadoc)) as "Mese"')
           ->whereBetween('doctes.datadoc', array($startDate, $endDateFT))
           ->whereRaw('doctes.tipodoc = \'PP\'')
           ->whereRaw('doctes.agente = ?', [$codAg])
@@ -139,7 +140,7 @@ class SchedaScadController extends Controller
           'impprovlit',
           'impprovliq',
           'liquidate',
-          DB::raw('extract(month from datafatt) as Mese')
+          DB::raw('extract(month from datafatt) as "Mese"')
         )
           ->whereBetween('datafatt', array($startDate, $endDateFT))
           ->where(function ($q) use ($startDate, $endDateScad) {
@@ -208,7 +209,7 @@ class SchedaScadController extends Controller
                 'datafatt', 'datascad', 'codcf', 'tipomod', 
                 'tipo', 'insoluto', 'u_insoluto', 'pagato', 
                 'impeffval', 'importopag', 'idragg', 'tipoacc',
-                'impprovlit', 'impprovliq', 'liquidate', DB::raw('extract(month from datascad) as Mese')
+                'impprovlit', 'impprovliq', 'liquidate', DB::raw('extract(month from datascad) as "Mese"')
               )
               ->whereBetween('datascad', array($startDate, $endDate));
     // if($codAg){
@@ -238,7 +239,7 @@ class SchedaScadController extends Controller
                 'datafatt', 'datascad', 'codcf', 'tipomod', 
                 'tipo', 'insoluto', 'u_insoluto', 'pagato', 
                 'impeffval', 'importopag', 'idragg', 'tipoacc',
-                'impprovlit', 'impprovliq', 'liquidate', DB::raw('extract(month from datascad) as Mese')
+                'impprovlit', 'impprovliq', 'liquidate', DB::raw('extract(month from datascad) as "Mese"')
               )
               ->whereBetween('datascad', array($startDate, $endDate));
       if($codAg){

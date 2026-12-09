@@ -29,7 +29,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        if ($this->app->environment('local', 'testing')) {
+        // Dusk è una dipendenza di SVILUPPO (`require-dev`): l'immagine Docker
+        // è costruita con `composer install --no-dev`, quindi la classe non
+        // esiste. Senza il controllo, con APP_ENV=local il boot muore con
+        // "Class 'Laravel\Dusk\DuskServiceProvider' not found" (vedi
+        // docker-compose.dev.yml, che monta il codice ma il vendor --no-dev).
+        if ($this->app->environment('local', 'testing') && class_exists(DuskServiceProvider::class)) {
             $this->app->register(DuskServiceProvider::class);
         }
     }

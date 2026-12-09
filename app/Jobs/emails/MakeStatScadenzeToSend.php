@@ -123,7 +123,7 @@ class MakeStatScadenzeToSend implements ShouldQueue
             'impprovlit',
             'impprovliq',
             'liquidate',
-            DB::raw('extract(month from datascad) as Mese')
+            DB::raw('extract(month from datascad) as "Mese"')
         )
             ->whereBetween('datascad', array($startDate, $endDate));
         if ($fltAgents) {
@@ -165,7 +165,7 @@ class MakeStatScadenzeToSend implements ShouldQueue
             'impprovlit',
             'impprovliq',
             'liquidate',
-            DB::raw('extract(month from datascad) as Mese')
+            DB::raw('extract(month from datascad) as "Mese"')
         )
             ->whereBetween('datascad', array($startDate, $endDate));
         if ($fltAgents) {

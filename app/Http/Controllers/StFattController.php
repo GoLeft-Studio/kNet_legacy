@@ -68,20 +68,20 @@ class StFattController extends Controller
       $zoneSelected = ($req->input('zoneSelected')) ? $req->input('zoneSelected') : null;
 
       // (Legenda PY -> Previous Year ; TY -> This Year)
-      $fat_TY = StatFatt::select('agente', 'tipologia',
-                                  DB::raw('ROUND(SUM(valore1),2) as valore1'),
-                                  DB::raw('ROUND(SUM(valore2),2) as valore2'),
-                                  DB::raw('ROUND(SUM(valore3),2) as valore3'),
-                                  DB::raw('ROUND(SUM(valore4),2) as valore4'),
-                                  DB::raw('ROUND(SUM(valore5),2) as valore5'),
-                                  DB::raw('ROUND(SUM(valore6),2) as valore6'),
-                                  DB::raw('ROUND(SUM(valore7),2) as valore7'),
-                                  DB::raw('ROUND(SUM(valore8),2) as valore8'),
-                                  DB::raw('ROUND(SUM(valore9),2) as valore9'),
-                                  DB::raw('ROUND(SUM(valore10),2) as valore10'),
-                                  DB::raw('ROUND(SUM(valore11),2) as valore11'),
-                                  DB::raw('ROUND(SUM(valore12),2) as valore12'),
-                                  DB::raw('ROUND(SUM(fattmese),2) as fattmese')
+      $fat_TY = StatFatt::select('tipologia',
+                                  DB::raw('ROUND(SUM(valore1)::numeric, 2) as valore1'),
+                                  DB::raw('ROUND(SUM(valore2)::numeric, 2) as valore2'),
+                                  DB::raw('ROUND(SUM(valore3)::numeric, 2) as valore3'),
+                                  DB::raw('ROUND(SUM(valore4)::numeric, 2) as valore4'),
+                                  DB::raw('ROUND(SUM(valore5)::numeric, 2) as valore5'),
+                                  DB::raw('ROUND(SUM(valore6)::numeric, 2) as valore6'),
+                                  DB::raw('ROUND(SUM(valore7)::numeric, 2) as valore7'),
+                                  DB::raw('ROUND(SUM(valore8)::numeric, 2) as valore8'),
+                                  DB::raw('ROUND(SUM(valore9)::numeric, 2) as valore9'),
+                                  DB::raw('ROUND(SUM(valore10)::numeric, 2) as valore10'),
+                                  DB::raw('ROUND(SUM(valore11)::numeric, 2) as valore11'),
+                                  DB::raw('ROUND(SUM(valore12)::numeric, 2) as valore12'),
+                                  DB::raw('ROUND(SUM(fattmese)::numeric, 2) as fattmese')
                                 )
                           ->where('codicecf', '!=', 'CTOT')
                           ->whereIn('agente', $fltAgents)
@@ -121,20 +121,20 @@ class StFattController extends Controller
       //   ])
       // dd($fatTot);
       
-      $fat_PY = StatFatt::select('agente', 'tipologia',
-                                  DB::raw('ROUND(SUM(valore1),2) as valore1'),
-                                  DB::raw('ROUND(SUM(valore2),2) as valore2'),
-                                  DB::raw('ROUND(SUM(valore3),2) as valore3'),
-                                  DB::raw('ROUND(SUM(valore4),2) as valore4'),
-                                  DB::raw('ROUND(SUM(valore5),2) as valore5'),
-                                  DB::raw('ROUND(SUM(valore6),2) as valore6'),
-                                  DB::raw('ROUND(SUM(valore7),2) as valore7'),
-                                  DB::raw('ROUND(SUM(valore8),2) as valore8'),
-                                  DB::raw('ROUND(SUM(valore9),2) as valore9'),
-                                  DB::raw('ROUND(SUM(valore10),2) as valore10'),
-                                  DB::raw('ROUND(SUM(valore11),2) as valore11'),
-                                  DB::raw('ROUND(SUM(valore12),2) as valore12'),
-                                  DB::raw('ROUND(SUM(fattmese),2) as fattmese')
+      $fat_PY = StatFatt::select('tipologia',
+                                  DB::raw('ROUND(SUM(valore1)::numeric, 2) as valore1'),
+                                  DB::raw('ROUND(SUM(valore2)::numeric, 2) as valore2'),
+                                  DB::raw('ROUND(SUM(valore3)::numeric, 2) as valore3'),
+                                  DB::raw('ROUND(SUM(valore4)::numeric, 2) as valore4'),
+                                  DB::raw('ROUND(SUM(valore5)::numeric, 2) as valore5'),
+                                  DB::raw('ROUND(SUM(valore6)::numeric, 2) as valore6'),
+                                  DB::raw('ROUND(SUM(valore7)::numeric, 2) as valore7'),
+                                  DB::raw('ROUND(SUM(valore8)::numeric, 2) as valore8'),
+                                  DB::raw('ROUND(SUM(valore9)::numeric, 2) as valore9'),
+                                  DB::raw('ROUND(SUM(valore10)::numeric, 2) as valore10'),
+                                  DB::raw('ROUND(SUM(valore11)::numeric, 2) as valore11'),
+                                  DB::raw('ROUND(SUM(valore12)::numeric, 2) as valore12'),
+                                  DB::raw('ROUND(SUM(fattmese)::numeric, 2) as fattmese')
                                 )
                           ->where('codicecf', '!=', 'CTOT')
                           ->whereIn('agente', $fltAgents)
@@ -249,20 +249,20 @@ class StFattController extends Controller
 
       $thisYear = (string)(Carbon::now()->year);
       // (Legenda PY -> Previous Year ; TY -> This Year)
-      $fat_TY = StatFatt::select('agente', 'tipologia',
-                                  DB::raw('ROUND(SUM(valore1),2) as valore1'),
-                                  DB::raw('ROUND(SUM(valore2),2) as valore2'),
-                                  DB::raw('ROUND(SUM(valore3),2) as valore3'),
-                                  DB::raw('ROUND(SUM(valore4),2) as valore4'),
-                                  DB::raw('ROUND(SUM(valore5),2) as valore5'),
-                                  DB::raw('ROUND(SUM(valore6),2) as valore6'),
-                                  DB::raw('ROUND(SUM(valore7),2) as valore7'),
-                                  DB::raw('ROUND(SUM(valore8),2) as valore8'),
-                                  DB::raw('ROUND(SUM(valore9),2) as valore9'),
-                                  DB::raw('ROUND(SUM(valore10),2) as valore10'),
-                                  DB::raw('ROUND(SUM(valore11),2) as valore11'),
-                                  DB::raw('ROUND(SUM(valore12),2) as valore12'),
-                                  DB::raw('ROUND(SUM(fattmese),2) as fattmese')
+      $fat_TY = StatFatt::select('codicecf', 'tipologia',
+                                  DB::raw('ROUND(SUM(valore1)::numeric, 2) as valore1'),
+                                  DB::raw('ROUND(SUM(valore2)::numeric, 2) as valore2'),
+                                  DB::raw('ROUND(SUM(valore3)::numeric, 2) as valore3'),
+                                  DB::raw('ROUND(SUM(valore4)::numeric, 2) as valore4'),
+                                  DB::raw('ROUND(SUM(valore5)::numeric, 2) as valore5'),
+                                  DB::raw('ROUND(SUM(valore6)::numeric, 2) as valore6'),
+                                  DB::raw('ROUND(SUM(valore7)::numeric, 2) as valore7'),
+                                  DB::raw('ROUND(SUM(valore8)::numeric, 2) as valore8'),
+                                  DB::raw('ROUND(SUM(valore9)::numeric, 2) as valore9'),
+                                  DB::raw('ROUND(SUM(valore10)::numeric, 2) as valore10'),
+                                  DB::raw('ROUND(SUM(valore11)::numeric, 2) as valore11'),
+                                  DB::raw('ROUND(SUM(valore12)::numeric, 2) as valore12'),
+                                  DB::raw('ROUND(SUM(fattmese)::numeric, 2) as fattmese')
                                 )
                           ->where('codicecf', $cliente)
                           ->where('esercizio', $thisYear)
@@ -294,20 +294,20 @@ class StFattController extends Controller
                           ->get();
 
       $prevYear = (string)((Carbon::now()->year)-1);
-      $fat_PY = StatFatt::select('agente', 'tipologia',
-                                  DB::raw('ROUND(SUM(valore1),2) as valore1'),
-                                  DB::raw('ROUND(SUM(valore2),2) as valore2'),
-                                  DB::raw('ROUND(SUM(valore3),2) as valore3'),
-                                  DB::raw('ROUND(SUM(valore4),2) as valore4'),
-                                  DB::raw('ROUND(SUM(valore5),2) as valore5'),
-                                  DB::raw('ROUND(SUM(valore6),2) as valore6'),
-                                  DB::raw('ROUND(SUM(valore7),2) as valore7'),
-                                  DB::raw('ROUND(SUM(valore8),2) as valore8'),
-                                  DB::raw('ROUND(SUM(valore9),2) as valore9'),
-                                  DB::raw('ROUND(SUM(valore10),2) as valore10'),
-                                  DB::raw('ROUND(SUM(valore11),2) as valore11'),
-                                  DB::raw('ROUND(SUM(valore12),2) as valore12'),
-                                  DB::raw('ROUND(SUM(fattmese),2) as fattmese')
+      $fat_PY = StatFatt::select('codicecf', 'tipologia',
+                                  DB::raw('ROUND(SUM(valore1)::numeric, 2) as valore1'),
+                                  DB::raw('ROUND(SUM(valore2)::numeric, 2) as valore2'),
+                                  DB::raw('ROUND(SUM(valore3)::numeric, 2) as valore3'),
+                                  DB::raw('ROUND(SUM(valore4)::numeric, 2) as valore4'),
+                                  DB::raw('ROUND(SUM(valore5)::numeric, 2) as valore5'),
+                                  DB::raw('ROUND(SUM(valore6)::numeric, 2) as valore6'),
+                                  DB::raw('ROUND(SUM(valore7)::numeric, 2) as valore7'),
+                                  DB::raw('ROUND(SUM(valore8)::numeric, 2) as valore8'),
+                                  DB::raw('ROUND(SUM(valore9)::numeric, 2) as valore9'),
+                                  DB::raw('ROUND(SUM(valore10)::numeric, 2) as valore10'),
+                                  DB::raw('ROUND(SUM(valore11)::numeric, 2) as valore11'),
+                                  DB::raw('ROUND(SUM(valore12)::numeric, 2) as valore12'),
+                                  DB::raw('ROUND(SUM(fattmese)::numeric, 2) as fattmese')
                                 )
                           ->where('codicecf', $cliente)
                           ->where('esercizio', $prevYear)
@@ -403,19 +403,19 @@ class StFattController extends Controller
                             ])
                           ->get();
       $fatTot = StatFatt::select('tipologia',
-                                  DB::raw('ROUND(SUM(valore1),2) as valore1'),
-                                  DB::raw('ROUND(SUM(valore2),2) as valore2'),
-                                  DB::raw('ROUND(SUM(valore3),2) as valore3'),
-                                  DB::raw('ROUND(SUM(valore4),2) as valore4'),
-                                  DB::raw('ROUND(SUM(valore5),2) as valore5'),
-                                  DB::raw('ROUND(SUM(valore6),2) as valore6'),
-                                  DB::raw('ROUND(SUM(valore7),2) as valore7'),
-                                  DB::raw('ROUND(SUM(valore8),2) as valore8'),
-                                  DB::raw('ROUND(SUM(valore9),2) as valore9'),
-                                  DB::raw('ROUND(SUM(valore10),2) as valore10'),
-                                  DB::raw('ROUND(SUM(valore11),2) as valore11'),
-                                  DB::raw('ROUND(SUM(valore12),2) as valore12'),
-                                  DB::raw('ROUND(SUM(fattmese),2) as fattmese')
+                                  DB::raw('ROUND(SUM(valore1)::numeric, 2) as valore1'),
+                                  DB::raw('ROUND(SUM(valore2)::numeric, 2) as valore2'),
+                                  DB::raw('ROUND(SUM(valore3)::numeric, 2) as valore3'),
+                                  DB::raw('ROUND(SUM(valore4)::numeric, 2) as valore4'),
+                                  DB::raw('ROUND(SUM(valore5)::numeric, 2) as valore5'),
+                                  DB::raw('ROUND(SUM(valore6)::numeric, 2) as valore6'),
+                                  DB::raw('ROUND(SUM(valore7)::numeric, 2) as valore7'),
+                                  DB::raw('ROUND(SUM(valore8)::numeric, 2) as valore8'),
+                                  DB::raw('ROUND(SUM(valore9)::numeric, 2) as valore9'),
+                                  DB::raw('ROUND(SUM(valore10)::numeric, 2) as valore10'),
+                                  DB::raw('ROUND(SUM(valore11)::numeric, 2) as valore11'),
+                                  DB::raw('ROUND(SUM(valore12)::numeric, 2) as valore12'),
+                                  DB::raw('ROUND(SUM(fattmese)::numeric, 2) as fattmese')
                                 )
                           ->where('codicecf', '!=', 'CTOT')
                           ->whereHas('agent', function ($query) use ($manager) {
@@ -483,30 +483,30 @@ class StFattController extends Controller
       // PRENDO FATTURATO dell'Anno in corso 
       // (Legenda PY -> Previous Year ; TY -> This Year)
       $fatZone = StatFatt::select('codicecf',
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore1,2) ELSE 0 END) as val_TY_1'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore2,2) ELSE 0 END) as val_TY_2'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore3,2) ELSE 0 END) as val_TY_3'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore4,2) ELSE 0 END) as val_TY_4'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore5,2) ELSE 0 END) as val_TY_5'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore6,2) ELSE 0 END) as val_TY_6'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore7,2) ELSE 0 END) as val_TY_7'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore8,2) ELSE 0 END) as val_TY_8'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore9,2) ELSE 0 END) as val_TY_9'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore10,2) ELSE 0 END) as val_TY_10'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore11,2) ELSE 0 END) as val_TY_11'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore12,2) ELSE 0 END) as val_TY_12'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore1,2) ELSE 0 END) as val_PY_1'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore2,2) ELSE 0 END) as val_PY_2'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore3,2) ELSE 0 END) as val_PY_3'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore4,2) ELSE 0 END) as val_PY_4'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore5,2) ELSE 0 END) as val_PY_5'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore6,2) ELSE 0 END) as val_PY_6'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore7,2) ELSE 0 END) as val_PY_7'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore8,2) ELSE 0 END) as val_PY_8'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore9,2) ELSE 0 END) as val_PY_9'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore10,2) ELSE 0 END) as val_PY_10'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore11,2) ELSE 0 END) as val_PY_11'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore12,2) ELSE 0 END) as val_PY_12')               
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore1::numeric, 2) ELSE 0 END) as "val_TY_1"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore2::numeric, 2) ELSE 0 END) as "val_TY_2"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore3::numeric, 2) ELSE 0 END) as "val_TY_3"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore4::numeric, 2) ELSE 0 END) as "val_TY_4"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore5::numeric, 2) ELSE 0 END) as "val_TY_5"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore6::numeric, 2) ELSE 0 END) as "val_TY_6"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore7::numeric, 2) ELSE 0 END) as "val_TY_7"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore8::numeric, 2) ELSE 0 END) as "val_TY_8"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore9::numeric, 2) ELSE 0 END) as "val_TY_9"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore10::numeric, 2) ELSE 0 END) as "val_TY_10"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore11::numeric, 2) ELSE 0 END) as "val_TY_11"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore12::numeric, 2) ELSE 0 END) as "val_TY_12"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore1::numeric, 2) ELSE 0 END) as "val_PY_1"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore2::numeric, 2) ELSE 0 END) as "val_PY_2"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore3::numeric, 2) ELSE 0 END) as "val_PY_3"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore4::numeric, 2) ELSE 0 END) as "val_PY_4"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore5::numeric, 2) ELSE 0 END) as "val_PY_5"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore6::numeric, 2) ELSE 0 END) as "val_PY_6"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore7::numeric, 2) ELSE 0 END) as "val_PY_7"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore8::numeric, 2) ELSE 0 END) as "val_PY_8"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore9::numeric, 2) ELSE 0 END) as "val_PY_9"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore10::numeric, 2) ELSE 0 END) as "val_PY_10"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore11::numeric, 2) ELSE 0 END) as "val_PY_11"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore12::numeric, 2) ELSE 0 END) as "val_PY_12"')               
                   )
                   ->where('agente', $agente)->where(DB::raw('LENGTH(agente)'), strlen($agente))
                   ->whereIn('esercizio', [$thisYear, $prevYear])
@@ -539,30 +539,30 @@ class StFattController extends Controller
       // dd($fatTot); , 'client.settore'
       
       $fatTot = StatFatt::select('codicecf',
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore1,2) ELSE 0 END) as val_TY_1'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore2,2) ELSE 0 END) as val_TY_2'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore3,2) ELSE 0 END) as val_TY_3'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore4,2) ELSE 0 END) as val_TY_4'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore5,2) ELSE 0 END) as val_TY_5'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore6,2) ELSE 0 END) as val_TY_6'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore7,2) ELSE 0 END) as val_TY_7'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore8,2) ELSE 0 END) as val_TY_8'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore9,2) ELSE 0 END) as val_TY_9'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore10,2) ELSE 0 END) as val_TY_10'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore11,2) ELSE 0 END) as val_TY_11'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$thisYear.'" THEN ROUND(valore12,2) ELSE 0 END) as val_TY_12'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore1,2) ELSE 0 END) as val_PY_1'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore2,2) ELSE 0 END) as val_PY_2'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore3,2) ELSE 0 END) as val_PY_3'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore4,2) ELSE 0 END) as val_PY_4'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore5,2) ELSE 0 END) as val_PY_5'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore6,2) ELSE 0 END) as val_PY_6'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore7,2) ELSE 0 END) as val_PY_7'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore8,2) ELSE 0 END) as val_PY_8'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore9,2) ELSE 0 END) as val_PY_9'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore10,2) ELSE 0 END) as val_PY_10'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore11,2) ELSE 0 END) as val_PY_11'),
-                  DB::raw('SUM(CASE WHEN esercizio="'.$prevYear.'" THEN ROUND(valore12,2) ELSE 0 END) as val_PY_12')               
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore1::numeric, 2) ELSE 0 END) as "val_TY_1"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore2::numeric, 2) ELSE 0 END) as "val_TY_2"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore3::numeric, 2) ELSE 0 END) as "val_TY_3"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore4::numeric, 2) ELSE 0 END) as "val_TY_4"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore5::numeric, 2) ELSE 0 END) as "val_TY_5"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore6::numeric, 2) ELSE 0 END) as "val_TY_6"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore7::numeric, 2) ELSE 0 END) as "val_TY_7"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore8::numeric, 2) ELSE 0 END) as "val_TY_8"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore9::numeric, 2) ELSE 0 END) as "val_TY_9"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore10::numeric, 2) ELSE 0 END) as "val_TY_10"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore11::numeric, 2) ELSE 0 END) as "val_TY_11"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$thisYear.'\' THEN ROUND(valore12::numeric, 2) ELSE 0 END) as "val_TY_12"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore1::numeric, 2) ELSE 0 END) as "val_PY_1"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore2::numeric, 2) ELSE 0 END) as "val_PY_2"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore3::numeric, 2) ELSE 0 END) as "val_PY_3"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore4::numeric, 2) ELSE 0 END) as "val_PY_4"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore5::numeric, 2) ELSE 0 END) as "val_PY_5"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore6::numeric, 2) ELSE 0 END) as "val_PY_6"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore7::numeric, 2) ELSE 0 END) as "val_PY_7"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore8::numeric, 2) ELSE 0 END) as "val_PY_8"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore9::numeric, 2) ELSE 0 END) as "val_PY_9"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore10::numeric, 2) ELSE 0 END) as "val_PY_10"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore11::numeric, 2) ELSE 0 END) as "val_PY_11"'),
+                  DB::raw('SUM(CASE WHEN esercizio=\''.$prevYear.'\' THEN ROUND(valore12::numeric, 2) ELSE 0 END) as "val_PY_12"')               
                   )
                   ->where('agente', $agente)->where(DB::raw('LENGTH(agente)'), strlen($agente))
                   ->whereIn('esercizio', [$thisYear, $prevYear])

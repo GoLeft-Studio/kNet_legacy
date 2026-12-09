@@ -36,7 +36,7 @@ class DocRowUtils
         // $this->arrayIdTes = $docTes->toArray();
 
         //Costruisco infine le righe con i dati che mi servono
-        $docRow = DocRow::select('*')->addSelect(DB::raw('prezzoun*0 as totRowGrossPrice'))->addSelect(DB::raw('prezzoun*0 as totRowNetPrice'))
+        $docRow = DocRow::select('*')->addSelect(DB::raw('prezzoun*0 as "totRowGrossPrice"'))->addSelect(DB::raw('prezzoun*0 as "totRowNetPrice"'))
             ->with(['doccli' => function ($q) {
                 // $q->select('id', 'tipomodulo', 'codicecf', 'sconti', 'scontocass', 'numerodoc')->with('client');
                 $q->with(['client' => function ($query) {

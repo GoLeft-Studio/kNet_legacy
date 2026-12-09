@@ -25,7 +25,7 @@ class DocTesUtils
 
     public function getDocs() {
         $docs = DocCli::with(['docrow' => function ($q) {
-            $q->select('*')->addSelect(DB::raw('prezzoun*0 as totRowGrossPrice'))->addSelect(DB::raw('prezzoun*0 as totNetGrossPrice'))->with(['product']);
+            $q->select('*')->addSelect(DB::raw('prezzoun*0 as "totRowGrossPrice"'))->addSelect(DB::raw('prezzoun*0 as "totNetGrossPrice"'))->with(['product']);
         }, 'client']);
         if (!empty($this->docFilter->getFilters())) {
             $docs = $this->docFilter->queryBuilder($docs);

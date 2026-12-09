@@ -111,7 +111,7 @@ class SchedaBudgetCliController extends Controller
 		
 		//Costruisco infine le righe con i dati che mi servono
 		$docRow = DocRow::select('id_testa', 'codicearti', 'prezzoun', 'prezzotot', 'sconti', 'quantitare', 'quantita')
-							->addSelect(DB::raw('prezzoun*0 as totRowPrice'))
+							->addSelect(DB::raw('prezzoun*0 as "totRowPrice"'))
 							->with(['doccli' => function($q){
 								$q->select('id', 'tipomodulo', 'codicecf', 'sconti', 'scontocass', 'numerodoc')->with('client');
 							}])

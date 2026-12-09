@@ -5,10 +5,13 @@
 # del legacy, da eseguire da `kNet/`.
 # ============================================================
 PROD_COMPOSE := docker compose -f docker-compose.prod.yml
+DEV_COMPOSE  := docker compose -f docker-compose.dev.yml
 
 .PHONY: help deploy build up up-proxy down restart ps logs logs-queue logs-emails \
         logs-scheduler shell artisan optimize migrate storage-link mysql-shell \
-        mysql-lan redis-cli mailpit clean
+        mysql-lan redis-cli mailpit clean \
+        dev-up dev-down dev-build dev-logs dev-shell dev-artisan dev-migrate \
+        dev-optimize dev-mysql-shell dev-fresh dev-ps
 
 help: ## Mostra questo help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -84,6 +87,51 @@ mailpit: ## Avvia Mailpit (profilo `mail`, UI su :8026)
 clean: ## Rimuove container, RETI e VOLUMI della produzione legacy
 	@echo "ATTENZIONE: cancella i dati del DB applicativo legacy."
 	$(PROD_COMPOSE) down -v
+
+# ------------------------------------------------------------------
+# Ambiente di SVILUPPO (docker-compose.dev.yml, porta 8091)
+# Il codice è montato dal disco: le modifiche sono immediate, niente rebuild.
+# ------------------------------------------------------------------
+dev-up: ## [dev] Avvia lo stack di sviluppo su http://localhost:8091
+	$(DEV_COMPOSE) up -d
+	@printf '\nApp:      http://localhost:%s\nMailpit:  http://localhost:%s\nMySQL:    localhost:%s\n\n' \
+		"$${DEV_APP_PORT:-8091}" "$${DEV_MAILPIT_UI_PORT:-8027}" "$${DEV_DB_PORT:-3308}"
+
+dev-down: ## [dev] Ferma lo stack di sviluppo (i volumi restano)
+	$(DEV_COMPOSE) down
+
+dev-build: ## [dev] Ricostruisce l'immagine di sviluppo
+	$(DEV_COMPOSE) build
+
+dev-ps: ## [dev] Stato dei servizi di sviluppo
+	$(DEV_COMPOSE) ps
+
+dev-logs: ## [dev] Log di tutti i servizi di sviluppo (follow)
+	$(DEV_COMPOSE) logs -f
+
+dev-shell: ## [dev] Shell sh nel container app di sviluppo
+	$(DEV_COMPOSE) exec app sh
+
+dev-artisan: ## [dev] Esegue artisan (make dev-artisan ARGS="route:list")
+	$(DEV_COMPOSE) exec app php artisan $(ARGS)
+
+dev-migrate: ## [dev] Migrazioni (DB applicativo + DB audit)
+	$(DEV_COMPOSE) exec app php artisan migrate --force
+	$(DEV_COMPOSE) exec app php artisan migrate --force --database=$${DB_AUDIT:-kNet_Audit} --path=database/migrations/kNet_Audit
+
+dev-optimize: ## [dev] Rigenera config/view cache
+	$(DEV_COMPOSE) exec app php artisan config:cache
+	$(DEV_COMPOSE) exec app php artisan view:cache
+
+dev-mysql-shell: ## [dev] Shell MySQL sul DB di sviluppo
+	$(DEV_COMPOSE) exec mysql sh -c 'mysql -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" "$$MYSQL_DATABASE"'
+
+dev-fresh: ## [dev] RICREA il DB di sviluppo da zero (cancella i dati)
+	@echo "ATTENZIONE: cancella il DB di sviluppo."
+	$(DEV_COMPOSE) down -v
+	$(DEV_COMPOSE) up -d
+	@sleep 15
+	$(MAKE) dev-migrate
 
 %:
 	@: # catch-all per argomenti extra

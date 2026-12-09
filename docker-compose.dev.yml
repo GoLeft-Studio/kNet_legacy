@@ -1,0 +1,210 @@
+# ============================================================
+# kNet (legacy) — Ambiente di SVILUPPO locale
+#
+#   make dev-up          # oppure: docker compose -f docker-compose.dev.yml up -d
+#   → http://localhost:8091
+#
+# Differenze rispetto a `docker-compose.prod.yml`:
+#   * il codice è MONTATO dal disco (`.:/var/www/html`): ogni modifica è
+#     immediata, senza rebuild
+#   * niente nginx/php-fpm/supervisord: `php artisan serve` (PHP_CLI_SERVER_WORKERS
+#     per non serializzare le richieste)
+#   * APP_ENV=local, APP_DEBUG=true
+#   * Mailpit è SEMPRE attivo (UI :8027) e MAIL_HOST punta a lui
+#   * porte/volumi separati: lo stack di produzione legacy può girare in
+#     parallelo sullo stesso host
+#
+#   kNet dev (questo file)      kNet prod            kNet2 dev
+#   ----------------------      ---------            ---------
+#   app        8091             app       8090       app        8088
+#   mysql      3308→3306        mysql     3307→3306  postgres   5432
+#   mailpit    1027/8027        mailpit   1026/8026  mailpit    1025/8025
+#   redis      interna          redis     interna    redis      6379
+#
+# L'ERP Arca (PostgreSQL 172.16.2.111) è ESTERNO e condiviso: non è un servizio
+# qui. Le credenziali arrivano dal `.env` come in produzione (ARCA_*).
+#
+# Prerequisiti: `kNet/.env` presente (copiare da `.env.example` o da
+# `docker/prod/env.prod.example`). `deploy.sh` normalizza il `.env` per la
+# produzione: qui vengono sovrascritte solo le chiavi che servono al dev.
+# ============================================================
+name: knet-legacy-dev
+
+# Variabili comuni ai servizi applicativi (app / worker / scheduler).
+# Le chiavi del `.env` non elencate qui restano quelle del file.
+x-app-env: &app-env
+  APP_ENV: local
+  APP_DEBUG: "true"
+  # --- DB applicativo legacy (MySQL: utenti, ruoli, WebModels w_*, audit) ---
+  DB_CONNECTION: mysql
+  DB_HOST: mysql
+  DB_PORT: "3306"
+  # --- Redis interno ---
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  # Le code girano su Redis: con `sync` (default di .env.example) i job
+  # verrebbero eseguiti in linea nella richiesta HTTP e non nei worker.
+  QUEUE_DRIVER: redis
+  # --- Posta: catturata da Mailpit (UI su http://localhost:8027) ---
+  MAIL_DRIVER: smtp
+  MAIL_HOST: mailpit
+  MAIL_PORT: "1025"
+  MAIL_USERNAME: "null"
+  MAIL_PASSWORD: "null"
+  MAIL_ENCRYPTION: "null"
+
+x-app-base: &app-base
+  build:
+    context: .
+    dockerfile: docker/prod/Dockerfile   # stessa immagine: PHP 7.4 + estensioni pgsql/mysql
+  image: "${KNET_DEV_IMAGE:-knet-legacy-dev-app:latest}"
+  env_file:
+    - .env
+  volumes:
+    # Codice dal disco: modifiche immediate, niente rebuild.
+    - .:/var/www/html
+    # `vendor/` della directory di lavoro NON viene usato: si tiene quello
+    # installato nell'immagine (composer install --no-dev già eseguito nel
+    # build). Così non serve PHP/Composer sull'host.
+    - /var/www/html/vendor
+    # `bootstrap/cache/*.php` contiene il risultato di `package:discover`
+    # calcolato sull'HOST, dove le dipendenze di sviluppo sono installate
+    # (es. barryvdh/laravel-debugbar, laravel/dusk). L'immagine è costruita con
+    # `--no-dev`: montare quella cache farebbe fallire il boot con "Class
+    # 'Barryvdh\Debugbar\ServiceProvider' not found". Volume anonimo = la cache
+    # viene rigenerata dall'entrypoint di sviluppo a partire dal vendor
+    # dell'immagine.
+    - /var/www/html/bootstrap/cache
+    # Entrypoint di sviluppo: rigenera `package:discover` e rimuove la cache di
+    # config/route eventualmente ereditata dall'host (vedi il file per il
+    # perché). Montato invece che copiato per non dover ricostruire l'immagine.
+    - ./docker/dev/entrypoint-dev.sh:/usr/local/bin/entrypoint-dev.sh:ro
+    # storage persistente fra i riavvii (log, cache, PDF/Excel generati).
+    - knet-dev-storage:/var/www/html/storage
+  networks: [knet]
+  entrypoint: ["/bin/sh", "/usr/local/bin/entrypoint-dev.sh"]
+  depends_on:
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  app:
+    <<: *app-base
+    container_name: knet-dev-app
+    environment:
+      <<: *app-env
+      # PHP_CLI_SERVER_WORKERS: `php -S` è single-thread per default e una
+      # pagina con molti asset verrebbe servita in serie.
+      PHP_CLI_SERVER_WORKERS: "${PHP_CLI_SERVER_WORKERS:-8}"
+      # Il container non deve rifare cache/migrazioni ad ogni riavvio: i
+      # target `make dev-migrate` / `make dev-optimize` lo fanno a richiesta.
+      RUN_OPTIMIZE: "false"
+      RUN_MIGRATIONS: "false"
+    command: >-
+      php artisan serve --host=0.0.0.0 --port=80
+    ports:
+      - "${DEV_APP_PORT:-8091}:80"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          php -r 'exit(@get_headers("http://127.0.0.1/login") === false ? 1 : 0);'
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    stop_grace_period: 10s
+
+  # Worker unico (in dev non serve separare `jobs` da `emails`): legge tutte
+  # le code usate dal legacy, compresa `default` (ImportUsersExcel è
+  # dispatchato senza onQueue).
+  worker:
+    <<: *app-base
+    container_name: knet-dev-worker
+    environment:
+      <<: *app-env
+      RUN_OPTIMIZE: "false"
+      RUN_MIGRATIONS: "false"
+    command: >-
+      php artisan queue:work redis --queue=jobs,emails,default --sleep=3 --tries=3 --memory=512
+    stop_grace_period: 30s
+
+  # Scheduler: in Laravel 5.6 non esiste `schedule:work` → loop ogni 60s.
+  scheduler:
+    <<: *app-base
+    container_name: knet-dev-scheduler
+    environment:
+      <<: *app-env
+      RUN_OPTIMIZE: "false"
+      RUN_MIGRATIONS: "false"
+    command: >-
+      sh -c 'while true; do php artisan schedule:run --no-interaction; sleep 60; done'
+    stop_grace_period: 10s
+
+  # ------------------------------------------------------------------
+  # MySQL di sviluppo: volume separato dalla produzione (knet-dev-db).
+  # La porta 3308 permette di collegarsi con DBeaver/TablePlus mentre lo
+  # stack prod legacy tiene la 3307.
+  # ------------------------------------------------------------------
+  mysql:
+    image: mysql:8.4
+    container_name: knet-dev-db
+    ports:
+      - "${DEV_DB_PORT:-3308}:3306"
+    environment:
+      MYSQL_DATABASE: "${DB_APP:-kNet}"
+      MYSQL_USER: "${DB_USERNAME:-knet}"
+      MYSQL_PASSWORD: "${DB_PASSWORD:-secret}"
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:-rootsecret}"
+    command: >-
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --sql-mode="NO_ENGINE_SUBSTITUTION"
+    volumes:
+      - knet-dev-db:/var/lib/mysql
+      - ./docker/prod/mysql/init:/docker-entrypoint-initdb.d:ro
+    networks: [knet]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-p${DB_PASSWORD:-secret}"]
+      retries: 10
+      timeout: 5s
+      start_period: 60s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: knet-dev-redis
+    command: redis-server --appendonly yes
+    volumes:
+      - knet-dev-redis:/data
+    networks: [knet]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      retries: 5
+      timeout: 5s
+    restart: unless-stopped
+
+  # Cattura email: http://localhost:8027
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: knet-dev-mailpit
+    networks: [knet]
+    ports:
+      - "${DEV_MAILPIT_PORT:-1027}:1025"
+      - "${DEV_MAILPIT_UI_PORT:-8027}:8025"
+    restart: unless-stopped
+
+networks:
+  knet:
+    driver: bridge
+
+volumes:
+  knet-dev-db:
+    driver: local
+  knet-dev-redis:
+    driver: local
+  knet-dev-storage:
+    driver: local

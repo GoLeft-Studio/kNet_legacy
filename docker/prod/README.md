@@ -57,6 +57,9 @@ cd kNet
 make deploy                             # equivalente a ./deploy.sh
 ```
 
+Riferimento completo (opzioni, fasi, variabili `.env`, errori, HTTPS):
+**[`../../DEPLOY.md`](../../DEPLOY.md)**.
+
 Passi manuali equivalenti, se serve farlo a mano:
 
 1. **`.env`**: NON sovrascrivere quello esistente (serve anche in sviluppo).
