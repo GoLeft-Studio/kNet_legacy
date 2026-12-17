@@ -109,6 +109,9 @@ class VisitImport
                         if(count($test_client)==1){
                             // $clients += [ count($test_client) => $test_client->first()->codice':'$test_client->first()->descrizion ];
                             $codicecf = $test_client->first()->codice;
+                            // senza questo flag il controllo "if (!$trovato)" qui sotto
+                            // scartava SEMPRE la riga, annullando la ricerca per parola
+                            $trovato=true;
                             Log::channel($channel)->notice($n_row.': '.$visit_ragsoc.' ['.$visit_tipoCliente.'] : CLIENTE ASSOCIATO : '. $test_client->first()->descrizion);
                             break;
                         }

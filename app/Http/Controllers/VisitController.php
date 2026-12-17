@@ -232,30 +232,36 @@ class VisitController extends Controller
       if($req->input('ragsoc')) {
         $ragsoc = strtoupper($req->input('ragsoc'));
         if($req->input('ragsocOp')=='eql'){
-          $visits = $visits->whereHas('client', function ($query) use ($ragsoc){
-            $query->where('descrizion', $ragsoc);
-          })->orWhereHas('rubri', function ($query) use ($ragsoc){
-            $query->where('descrizion', $ragsoc);
-          })->orWhereHas('supplier', function ($query) use ($ragsoc) {
-            $query->where('descrizion', $ragsoc);
+          $visits = $visits->where(function ($outer) use ($ragsoc) {
+            $outer->whereHas('client', function ($query) use ($ragsoc) {
+              $query->where('descrizion', $ragsoc);
+            })->orWhereHas('rubri', function ($query) use ($ragsoc) {
+              $query->where('descrizion', $ragsoc);
+            })->orWhereHas('supplier', function ($query) use ($ragsoc) {
+              $query->where('descrizion', $ragsoc);
+            });
           });
         }
         if($req->input('ragsocOp')=='stw'){
-          $visits = $visits->whereHas('client', function ($query) use ($ragsoc){
-            $query->where('descrizion', 'like', $ragsoc.'%');
-          })->orWhereHas('rubri', function ($query) use ($ragsoc){
-            $query->where('descrizion', 'like', $ragsoc.'%');
-          })->orWhereHas('supplier', function ($query) use ($ragsoc){
-            $query->where('descrizion', 'like', $ragsoc.'%');
+          $visits = $visits->where(function ($outer) use ($ragsoc) {
+            $outer->whereHas('client', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', $ragsoc.'%');
+            })->orWhereHas('rubri', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', $ragsoc.'%');
+            })->orWhereHas('supplier', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', $ragsoc.'%');
+            });
           });
         }
         if($req->input('ragsocOp')=='cnt'){
-          $visits = $visits->whereHas('client', function ($query) use ($ragsoc){
-            $query->where('descrizion', 'like', '%'.$ragsoc.'%');
-          })->orWhereHas('rubri', function ($query) use ($ragsoc){
-            $query->where('descrizion', 'like', '%'.$ragsoc.'%');
-          })->orWhereHas('supplier', function ($query) use ($ragsoc){
-            $query->where('descrizion', 'like', '%'.$ragsoc.'%');
+          $visits = $visits->where(function ($outer) use ($ragsoc) {
+            $outer->whereHas('client', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', '%'.$ragsoc.'%');
+            })->orWhereHas('rubri', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', '%'.$ragsoc.'%');
+            })->orWhereHas('supplier', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', '%'.$ragsoc.'%');
+            });
           });
         }
       }
@@ -320,7 +326,11 @@ class VisitController extends Controller
         $visits->whereIn('user_id', $user_ids);
       }
 
-      $visits = $visits->with(['client', 'rubri', 'user']);
+      // `supplier` è usato sia da visit.partials.tblReport sia dal PDF
+      // (_exports.pdf.schedaVisit.timeline): senza eager load ogni riga faceva
+      // una query separata su anagrafe (N+1). Con 3000+ visite la pagina
+      // andava in timeout (504).
+      $visits = $visits->with(['client', 'supplier', 'rubri', 'user']);
 
       $visits = $visits->orderBy('data', 'desc')->orderBy('id', 'desc')->get();
 
@@ -380,30 +390,36 @@ class VisitController extends Controller
       if ($req->input('ragsoc')) {
         $ragsoc = strtoupper($req->input('ragsoc'));
         if ($req->input('ragsocOp') == 'eql') {
-          $visits = $visits->whereHas('client', function ($query) use ($ragsoc) {
-            $query->where('descrizion', $ragsoc);
-          })->orWhereHas('rubri', function ($query) use ($ragsoc) {
-            $query->where('descrizion', $ragsoc);
-          })->orWhereHas('supplier', function ($query) use ($ragsoc) {
-            $query->where('descrizion', $ragsoc);
+          $visits = $visits->where(function ($outer) use ($ragsoc) {
+            $outer->whereHas('client', function ($query) use ($ragsoc) {
+              $query->where('descrizion', $ragsoc);
+            })->orWhereHas('rubri', function ($query) use ($ragsoc) {
+              $query->where('descrizion', $ragsoc);
+            })->orWhereHas('supplier', function ($query) use ($ragsoc) {
+              $query->where('descrizion', $ragsoc);
+            });
           });
         }
         if ($req->input('ragsocOp') == 'stw') {
-          $visits = $visits->whereHas('client', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', $ragsoc . '%');
-          })->orWhereHas('rubri', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', $ragsoc . '%');
-          })->orWhereHas('supplier', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', $ragsoc . '%');
+          $visits = $visits->where(function ($outer) use ($ragsoc) {
+            $outer->whereHas('client', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', $ragsoc . '%');
+            })->orWhereHas('rubri', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', $ragsoc . '%');
+            })->orWhereHas('supplier', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', $ragsoc . '%');
+            });
           });
         }
         if ($req->input('ragsocOp') == 'cnt') {
-          $visits = $visits->whereHas('client', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', '%' . $ragsoc . '%');
-          })->orWhereHas('rubri', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', '%' . $ragsoc . '%');
-          })->orWhereHas('supplier', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', '%' . $ragsoc . '%');
+          $visits = $visits->where(function ($outer) use ($ragsoc) {
+            $outer->whereHas('client', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', '%' . $ragsoc . '%');
+            })->orWhereHas('rubri', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', '%' . $ragsoc . '%');
+            })->orWhereHas('supplier', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', '%' . $ragsoc . '%');
+            });
           });
         }
       }
@@ -456,13 +472,17 @@ class VisitController extends Controller
         $visits->whereIn('user_id', $user_ids);
       }
 
-      $visits = $visits->with(['client', 'rubri', 'user']);
+      // vedi report(): `supplier` serve a _exports.pdf.schedaVisit.timeline
+      $visits = $visits->with(['client', 'supplier', 'rubri', 'user']);
 
       $visits = $visits->orderBy('data', 'desc')->orderBy('id', 'desc')->get();
       
-      if($req->input('groupBy')){
-        $visits = $visits->groupBy($req->input('groupBy'));
-      }
+      // La vista raggruppa per relatore ($agentVisit->first()->user->name) e
+      // itera sulle visite: senza raggruppamento la collezione è piatta e
+      // timeline.blade.php esplode su "Trying to get property 'tipo' of
+      // non-object". Il link nella form passa già groupBy=user_id; qui teniamo
+      // user_id come default per le chiamate dirette.
+      $visits = $visits->groupBy($req->input('groupBy') ?: 'user_id');
 
       $title = "Scheda Visite ";
       $subTitle = $startDate->format('Y-m-d').' - '. $endDate->format('Y-m-d');
@@ -500,30 +520,36 @@ class VisitController extends Controller
       if ($req->input('ragsoc')) {
         $ragsoc = strtoupper($req->input('ragsoc'));
         if ($req->input('ragsocOp') == 'eql') {
-          $visits = $visits->whereHas('client', function ($query) use ($ragsoc) {
-            $query->where('descrizion', $ragsoc);
-          })->orWhereHas('rubri', function ($query) use ($ragsoc) {
-            $query->where('descrizion', $ragsoc);
-          })->orWhereHas('supplier', function ($query) use ($ragsoc) {
-            $query->where('descrizion', $ragsoc);
+          $visits = $visits->where(function ($outer) use ($ragsoc) {
+            $outer->whereHas('client', function ($query) use ($ragsoc) {
+              $query->where('descrizion', $ragsoc);
+            })->orWhereHas('rubri', function ($query) use ($ragsoc) {
+              $query->where('descrizion', $ragsoc);
+            })->orWhereHas('supplier', function ($query) use ($ragsoc) {
+              $query->where('descrizion', $ragsoc);
+            });
           });
         }
         if ($req->input('ragsocOp') == 'stw') {
-          $visits = $visits->whereHas('client', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', $ragsoc . '%');
-          })->orWhereHas('rubri', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', $ragsoc . '%');
-          })->orWhereHas('supplier', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', $ragsoc . '%');
+          $visits = $visits->where(function ($outer) use ($ragsoc) {
+            $outer->whereHas('client', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', $ragsoc . '%');
+            })->orWhereHas('rubri', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', $ragsoc . '%');
+            })->orWhereHas('supplier', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', $ragsoc . '%');
+            });
           });
         }
         if ($req->input('ragsocOp') == 'cnt') {
-          $visits = $visits->whereHas('client', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', '%' . $ragsoc . '%');
-          })->orWhereHas('rubri', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', '%' . $ragsoc . '%');
-          })->orWhereHas('supplier', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', '%' . $ragsoc . '%');
+          $visits = $visits->where(function ($outer) use ($ragsoc) {
+            $outer->whereHas('client', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', '%' . $ragsoc . '%');
+            })->orWhereHas('rubri', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', '%' . $ragsoc . '%');
+            })->orWhereHas('supplier', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', '%' . $ragsoc . '%');
+            });
           });
         }
       }
@@ -622,30 +648,36 @@ class VisitController extends Controller
       if ($req->input('ragsoc')) {
         $ragsoc = strtoupper($req->input('ragsoc'));
         if ($req->input('ragsocOp') == 'eql') {
-          $visits = $visits->whereHas('client', function ($query) use ($ragsoc) {
-            $query->where('descrizion', $ragsoc);
-          })->orWhereHas('rubri', function ($query) use ($ragsoc) {
-            $query->where('descrizion', $ragsoc);
-          })->orWhereHas('supplier', function ($query) use ($ragsoc) {
-            $query->where('descrizion', $ragsoc);
+          $visits = $visits->where(function ($outer) use ($ragsoc) {
+            $outer->whereHas('client', function ($query) use ($ragsoc) {
+              $query->where('descrizion', $ragsoc);
+            })->orWhereHas('rubri', function ($query) use ($ragsoc) {
+              $query->where('descrizion', $ragsoc);
+            })->orWhereHas('supplier', function ($query) use ($ragsoc) {
+              $query->where('descrizion', $ragsoc);
+            });
           });
         }
         if ($req->input('ragsocOp') == 'stw') {
-          $visits = $visits->whereHas('client', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', $ragsoc . '%');
-          })->orWhereHas('rubri', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', $ragsoc . '%');
-          })->orWhereHas('supplier', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', $ragsoc . '%');
+          $visits = $visits->where(function ($outer) use ($ragsoc) {
+            $outer->whereHas('client', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', $ragsoc . '%');
+            })->orWhereHas('rubri', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', $ragsoc . '%');
+            })->orWhereHas('supplier', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', $ragsoc . '%');
+            });
           });
         }
         if ($req->input('ragsocOp') == 'cnt') {
-          $visits = $visits->whereHas('client', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', '%' . $ragsoc . '%');
-          })->orWhereHas('rubri', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', '%' . $ragsoc . '%');
-          })->orWhereHas('supplier', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', '%' . $ragsoc . '%');
+          $visits = $visits->where(function ($outer) use ($ragsoc) {
+            $outer->whereHas('client', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', '%' . $ragsoc . '%');
+            })->orWhereHas('rubri', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', '%' . $ragsoc . '%');
+            })->orWhereHas('supplier', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', '%' . $ragsoc . '%');
+            });
           });
         }
       }
@@ -754,30 +786,36 @@ class VisitController extends Controller
       if ($req->input('ragsoc')) {
         $ragsoc = strtoupper($req->input('ragsoc'));
         if ($req->input('ragsocOp') == 'eql') {
-          $visits = $visits->whereHas('client', function ($query) use ($ragsoc) {
-            $query->where('descrizion', $ragsoc);
-          })->orWhereHas('rubri', function ($query) use ($ragsoc) {
-            $query->where('descrizion', $ragsoc);
-          })->orWhereHas('supplier', function ($query) use ($ragsoc) {
-            $query->where('descrizion', $ragsoc);
+          $visits = $visits->where(function ($outer) use ($ragsoc) {
+            $outer->whereHas('client', function ($query) use ($ragsoc) {
+              $query->where('descrizion', $ragsoc);
+            })->orWhereHas('rubri', function ($query) use ($ragsoc) {
+              $query->where('descrizion', $ragsoc);
+            })->orWhereHas('supplier', function ($query) use ($ragsoc) {
+              $query->where('descrizion', $ragsoc);
+            });
           });
         }
         if ($req->input('ragsocOp') == 'stw') {
-          $visits = $visits->whereHas('client', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', $ragsoc . '%');
-          })->orWhereHas('rubri', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', $ragsoc . '%');
-          })->orWhereHas('supplier', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', $ragsoc . '%');
+          $visits = $visits->where(function ($outer) use ($ragsoc) {
+            $outer->whereHas('client', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', $ragsoc . '%');
+            })->orWhereHas('rubri', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', $ragsoc . '%');
+            })->orWhereHas('supplier', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', $ragsoc . '%');
+            });
           });
         }
         if ($req->input('ragsocOp') == 'cnt') {
-          $visits = $visits->whereHas('client', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', '%' . $ragsoc . '%');
-          })->orWhereHas('rubri', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', '%' . $ragsoc . '%');
-          })->orWhereHas('supplier', function ($query) use ($ragsoc) {
-            $query->where('descrizion', 'like', '%' . $ragsoc . '%');
+          $visits = $visits->where(function ($outer) use ($ragsoc) {
+            $outer->whereHas('client', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', '%' . $ragsoc . '%');
+            })->orWhereHas('rubri', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', '%' . $ragsoc . '%');
+            })->orWhereHas('supplier', function ($query) use ($ragsoc) {
+              $query->where('descrizion', 'like', '%' . $ragsoc . '%');
+            });
           });
         }
       }
@@ -878,8 +916,11 @@ class VisitController extends Controller
       
       $mappedVisit = $visits->sortBy('user_id')->groupBy('user_id')->mapWithKeys(function ($groupUser, $user_id) {
         $user = $groupUser->first()->user;
+        // un utente cancellato lascia visite orfane: senza questo controllo
+        // $user->name è una ErrorException e il PDF non viene prodotto.
+        $userName = $user ? $user->name : ('Utente #' . $user_id);
         return collect([
-          $user->name => $groupUser->sortBy('periodo')->groupBy('periodo')->mapWithKeys(function ($groupPeriodo, $periodo) {
+          $userName => $groupUser->sortBy('periodo')->groupBy('periodo')->mapWithKeys(function ($groupPeriodo, $periodo) {
             return collect([
               $periodo => $groupPeriodo->sortBy(['giorno'])->groupBy('giorno')->mapWithKeys(function ($visiteData, $data) {
                 return  collect([
@@ -892,35 +933,36 @@ class VisitController extends Controller
                     $contatto = null;
                     $formatted_address = null;
                     $nation_address = null;
-                    if ($visita->tipologia == 'PC') {
-                      $contatto = $visita->rubri;
-                      $localita = $visita->rubri->localita;
-                      $cap = $visita->rubri->cap;
-                      $codnazione = $visita->rubri->codnazione;
-                      // $regione = $visita->rubri->regione;
-                      $prov = $visita->rubri->prov;
+                    // Il contatto può essere assente: w_visite.rubri_id è NULLabile e
+                    // può puntare a una rubrica cancellata (39 casi nella ditta es),
+                    // e i global scope di Client/Supplier possono nascondere l'anagrafica
+                    // all'utente corrente. Prima si faceva $visita->rubri->localita senza
+                    // controlli → "Trying to get property of non-object" e PDF interrotto.
+                    switch ($visita->tipologia) {
+                      case 'PC':
+                        $contatto = $visita->rubri;
+                        break;
+                      case 'C':
+                        $contatto = $visita->client;
+                        break;
+                      case 'F':
+                        $contatto = $visita->supplier;
+                        break;
+                      default:
+                        $contatto = null;
+                        break;
                     }
-                    if ($visita->tipologia == 'C') {
-                      $contatto = $visita->client;
-                      $localita = $visita->client->localita;
-                      $cap = $visita->client->cap;
-                      $codnazione = $visita->client->codnazione;
-                      // $regione = $visita->client->regione;
-                      $prov = $visita->client->prov;
-                    }
-                    if ($visita->tipologia == 'F') {
-                      $contatto = $visita->supplier;
-                      $localita = $visita->supplier->localita;
-                      $cap = $visita->supplier->cap;
-                      $codnazione = $visita->supplier->codnazione;
-                      // $regione = $visita->supplier->regione;
-                      $prov = $visita->supplier->prov;
+                    if ($contatto) {
+                      $localita = $contatto->localita;
+                      $cap = $contatto->cap;
+                      $codnazione = $contatto->codnazione;
+                      $prov = $contatto->prov;
                     }
                     $geoposition = \GoogleMaps::load('geocoding')
                       ->setParam([
                         'address' => $localita . ',' . $cap . ',' . $prov . ',' . $codnazione,
                       ])->getResponseByKey('results');
-                    if ($geoposition['results']) {
+                    if (!empty($geoposition['results'])) {
                       // dd($geoposition['results']);
                       foreach ($geoposition['results'][0]['address_components'] as $value) {
                         if($value['types'][0]=='country') $nation_address = $value['short_name'];
@@ -949,7 +991,9 @@ class VisitController extends Controller
       });
 
       foreach ($mappedVisit as $userName => $groupUser) {
-        $visitaFakeUser = $groupUser->first()->first()->first()['visita']->first()->user;
+        // "visitaFakeUser" non è mai stato usato (la riga sotto è commentata);
+        // il ->first() su un Model ri-eseguiva una query completa su w_visite
+        // per ogni utente. Rimosso.
         $homeAddress = null;
         $homeNationAddress = null;
         $backHome = True;
@@ -971,14 +1015,12 @@ class VisitController extends Controller
           $localita = $user->client->localita;
           $cap = $user->client->cap;
           $codnazione = $user->client->codnazione;
-          // $regione = $visitaFakeUser->user->client->regione;
           $prov = $user->client->prov;
           $geoposition = \GoogleMaps::load('geocoding')
           ->setParam([
             'address' => $localita . ',' . $cap . ',' . $prov . ',' . $codnazione,
             ])->getResponseByKey('results');
-            // dd($geoposition);
-          if ($geoposition['results']) {
+          if (!empty($geoposition['results'])) {
             foreach ($geoposition['results'][0]['address_components'] as $value) {
               if ($value['types'][0] == 'country') $homeNationAddress = $value['short_name'];
             }
@@ -1004,12 +1046,15 @@ class VisitController extends Controller
                 $prevNationAddress = $homeNationAddress;
               }
               $distance = 0;
+              // Con NOT_FOUND / INVALID_REQUEST Google risponde senza 'routes':
+              // count() su null è deprecato in PHP 7.2+ e Laravel 5.6 trasforma la
+              // deprecation in ErrorException, interrompendo il PDF.
               $d =   \GoogleMaps::load('directions')
                 ->setParamByKey('origin', $prevAddress)
                 ->setParamByKey('destination', $visitaData['formatted_address'])
                 ->setParamByKey('mode', 'driving')
                 ->getResponseByKey('rows.elements');
-              if(count($d['routes'])>0){
+              if(!empty($d['routes'])){
                 $distance = $d['routes'][0]['legs'][0]['distance']['value']/1000;
               }
               $mappedVisit[$userName][$periodo][$day][$key]['prev_address'] = $prevAddress;

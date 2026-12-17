@@ -76,7 +76,14 @@ return [
                         'key'                   =>  null,
                         'endpoint'              =>  true,
                         'responseDefaultKey'    =>  'geocoded_waypoints',
-                        'decodePolyline'        =>  true, // true = decode overview_polyline.points to an array of points
+                        // false: il decoder polyline di alexpechkarev/geometry-library usa
+                        // l'accesso a offset con graffe ($str{$i}), deprecato in PHP 7.4 e
+                        // rimosso in PHP 8. Con il convertitore di errori di Laravel la
+                        // deprecation diventa ErrorException e fa fallire ogni chiamata a
+                        // GoogleMaps::load('directions') (reportDistancePDF /
+                        // reportCompletoPDF). La polyline non ci serve: leggiamo solo
+                        // rows.elements[0].legs[0].distance.value.
+                        'decodePolyline'        =>  false,
                         'param'                 => [
                                                     'origin'          => null, // required
                                                     'destination'     => null, //required

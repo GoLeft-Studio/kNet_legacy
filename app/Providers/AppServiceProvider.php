@@ -17,8 +17,10 @@ class AppServiceProvider extends ServiceProvider
         // Dietro un reverse proxy TLS (nginx-proxy-manager) gli URL generati
         // devono essere https. Lo deduciamo da APP_URL: se è https, forziamo
         // lo schema. Senza proxy e con APP_URL http, nulla cambia.
-        if (stripos((string) config('app.url'), 'https://') === 0) {
-            \URL::forceScheme('https');
+        if (!$this->app->environment('local', 'testing')){
+            if (stripos((string) config('app.url'), 'https://') === 0) {
+                \URL::forceScheme('https');
+            }
         }
     }
 

@@ -70,8 +70,8 @@
                             <tr>
                                 @if ($visit->client)    
                                 <td><b>{{ $visit->client->descrizion }}</b> [<a href="{{ route('client::detail', $visit->codicecf ) }}">{{ $visit->codicecf }}</a>]</td>
-                                <td>{{ $visit->client->detZona->descrizion }}</td>
-                                <td>{{ $visit->client->detSect->descrizion }}</td>
+                                <td>{{ $visit->client->detZona->descrizion ?? '' }}</td>
+                                <td>{{ $visit->client->detSect->descrizion ?? '' }}</td>
                                 @endif
                                 @if ($visit->rubri)
                                 <td><b>{{ strtoupper($visit->rubri->descrizion) }}</b> [<a href="{{ route('rubri::detail', $visit->rubri_id ) }}">Potenziale Cliente</a>]</td>
@@ -80,8 +80,8 @@
                                 @endif
                                 @if($visit->supplier)
                                 <td><b>{{ $visit->supplier->descrizion }}</b> [<a href="{{ route('supplier::detail', $visit->codicecf ) }}">{{ $visit->codicecf }}</a>]</td>
-                                <td>{{ $visit->supplier->detZona->descrizion }}</td>
-                                <td>{{ $visit->supplier->detSect->descrizion }}</td>
+                                <td>{{ $visit->supplier->detZona->descrizion ?? '' }}</td>
+                                <td>{{ $visit->supplier->detSect->descrizion ?? '' }}</td>
                                 @endif
                                 <th>{{ $visit->month_01>0 ? $visit->month_01 : '' }}</th>
                                 <th>{{ $visit->month_02>0 ? $visit->month_02 : '' }}</th>
