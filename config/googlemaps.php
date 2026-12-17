@@ -14,7 +14,20 @@ return [
     |
     */
 
-    'key' => env('GOOGLE_API_KEY', 'AIzaSyAtqWsq5Ai3GYv6dSa6311tZiYKlbYT4mw'),
+    'key' => env('GOOGLE_API_KEY', ''),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Cache delle risposte Google (usata da VisitController::mapVisitWithDistance)
+    |--------------------------------------------------------------------------
+    |
+    | TTL in secondi. Geocoding e directions sono chiamate costose: senza cache
+    | ogni report visite ne rifà una per visita (due per visita) e il report
+    | annuale di un relatore supera i 60s, facendo scadere il timeout di
+    | nginx-proxy-manager (proxy_read_timeout, default 60s) → HTTP 504.
+    |
+     */
+    'cache_ttl' => env('GOOGLE_MAPS_CACHE_TTL', 60 * 60 * 24 * 180),
 
     /*
     |--------------------------------------------------------------------------
@@ -83,7 +96,7 @@ return [
                         // GoogleMaps::load('directions') (reportDistancePDF /
                         // reportCompletoPDF). La polyline non ci serve: leggiamo solo
                         // rows.elements[0].legs[0].distance.value.
-                        'decodePolyline'        =>  false,
+                        'decodePolyline'        =>  false, // vedi commento in testa al file
                         'param'                 => [
                                                     'origin'          => null, // required
                                                     'destination'     => null, //required

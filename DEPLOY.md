@@ -29,7 +29,8 @@ cd kNet
 | 9 | Verifica schema | fail-fast: devono esistere 6 tabelle chiave (`users`, `roles`, `activity_log`, `jobs`, `failed_jobs`, `AuditDomande`) |
 | 10 | Verifica connessioni | apre una connessione reale ai 5 DB MySQL (bloccante) e a `arca_it` (solo warning) |
 | 11 | Cache | `config:cache`, `view:cache`, `storage:link` |
-| 12 | Health check | `GET /login` dall'interno del container, 30×2s |
+| 12 | Cache Google Maps | solo con `--warm-gmaps`: `visit:warm-gmaps-cache` (vedi §8.1) |
+| 13 | Health check | `GET /login` dall'interno del container, 30×2s |
 
 **Non** importa i dati: la migrazione dei dump è in
 [`howto.DumpImportDB.md`](howto.DumpImportDB.md).
@@ -45,6 +46,7 @@ cd kNet
 | `--with-proxy` | aggiunge `-f docker-compose.proxy.yml`: collega il container alla rete esterna `webproxy` con alias `knet-legacy-app`, per nginx-proxy-manager |
 | `--no-build` | salta `docker compose build` (usa l'immagine già presente). Utile per riavvii veloci |
 | `--skip-health` | non attende il health check finale |
+| `--warm-gmaps` | precarica la cache Google Maps dei report visite (un minuto o più; vedi §10) |
 | `-h`, `--help` | stampa l'intestazione dello script |
 
 Le opzioni si combinano liberamente; una sconosciuta termina con
@@ -177,6 +179,7 @@ APP_PORT_BIND=127.0.0.1 ./deploy.sh --with-proxy --url https://knet.example.com
 | `[!] Il DB ERP PostgreSQL non è raggiungibile` | **warning**, non blocca | inserire `ARCA_*` corretti nel `.env`; le pagine Documenti/Clienti/Scadenze restano in errore |
 | `Rete Docker 'webproxy' inesistente` | `--with-proxy` senza NPM attivo | avviare NPM o omettere `--with-proxy` |
 | `Health check fallito: /login non risponde` | nginx/php-fpm non servono la pagina | `docker compose -f docker-compose.prod.yml logs app` |
+| `504 Gateway Time-out` sui report visite in PDF | nginx-proxy-manager chiude a 60s (`proxy_read_timeout`); a cache Google fredda il report supera i 5 minuti | `./deploy.sh --warm-gmaps` una volta, poi i report si aprono in <1s (vedi §8.1) |
 
 Lo script si ferma al **primo** errore (`set -euo pipefail`): non lascia mai un
 deploy a metà silenzioso. Gli unici passi "tolleranti" sono la connessione ERP
@@ -212,6 +215,48 @@ deploy a metà silenzioso. Gli unici passi "tolleranti" sono la connessione ERP
 
 ---
 
+## 8.1 Report visite: cache Google Maps e timeout del proxy
+
+I report visite in PDF (`/visit_reportPDF`, `/visit_reportDistancePDF`,
+`/visit_reportCompletoPDF`, `/visit_countPDF`) calcolano le distanze percorse
+con `GoogleMaps::load('geocoding')` e `('directions')`. Senza cache ogni visita
+costa **due** chiamate HTTP: il report annuale di un solo relatore (724 visite)
+fà ~1450 chiamate e impiega **oltre 8 minuti**.
+
+Conseguenza in produzione: **HTTP 504**. nginx-proxy-manager chiude la
+connessione dopo **60 secondi** (`proxy_read_timeout`, default) e l'utente vede
+`504 Gateway Time-out` — anche se nginx e php-fpm dell'app sono configurati a
+300s (`docker/prod/nginx.conf:42-43`, `docker/prod/php-fpm.conf:20`).
+
+Rimedio: le risposte di Google sono messe in cache persistente
+(`VisitController::mapVisitWithDistance`, chiavi `gmap_geo:<md5>` e
+`gmap_dist:<md5>`, TTL `googlemaps.cache_ttl`, default 180 giorni).
+
+| Situazione | Tempo del report annuale |
+|---|---|
+| cache fredda, senza cache in memoria | ~507 s → 504 |
+| cache in memoria (stessa richiesta) | 86 s (833 chiamate uniche) → 504 |
+| cache persistente precaricata | **0,3-0,6 s** |
+
+Il primo accesso resta lento finché la cache non è calda, quindi dopo il deploy
+si lancia una volta:
+
+```bash
+./deploy.sh --warm-gmaps     # oppure: make warm-gmaps
+make warm-gmaps ARGS="--ditta=es --from=2025-01-01"
+```
+
+Il comando `visit:warm-gmaps-cache` impersona un admin per ogni ditta (o
+l'utente passato con `--user=<id>`) perché `w_visite` è su MySQL e la
+connessione viene da `RedisUser`. Il TTL è in `config/googlemaps.php`
+(`cache_ttl`, sovrascrivibile con `GOOGLE_MAPS_CACHE_TTL`).
+
+> Se non si vuole la cache: alzare `proxy_read_timeout` a 600s nel Proxy Host di
+> nginx-proxy-manager (Advanced → Custom Nginx Configuration) e gli stessi 300s
+> restano già lato app.
+
+---
+
 ## 9. Comandi collegati
 
 ```bash
@@ -223,6 +268,7 @@ make logs-queue        # worker coda `jobs`   (2 processi)
 make logs-emails       # worker coda `emails` (2 processi)
 make ps                # stato dei container
 make mysql-lan         # host/porta/utente per DBeaver (porta 3307)
+make warm-gmaps        # precarica la cache Google Maps (evita il 504 sui report)
 make down              # ferma lo stack (volumi intatti)
 make clean             # ferma e rimuove anche reti e volumi ⚠️
 ```
@@ -264,3 +310,5 @@ parallelo alla produzione legacy (`8090`/`3307`). Dettagli e troubleshooting:
 | `docker/dev/README.md` | guida all'ambiente di sviluppo |
 | `docker/dev/entrypoint-dev.sh` | pulizia della cache host prima dell'avvio in dev |
 | `howto.DumpImportDB.md` | dump dal vecchio server e import |
+| `app/Console/Commands/WarmGmapsCache.php` | `visit:warm-gmaps-cache` (warm-up cache Google) |
+| `config/googlemaps.php` | `key`, `cache_ttl`, `decodePolyline` |

@@ -913,18 +913,31 @@ class VisitController extends Controller
 
 
     public function mapVisitWithDistance($visits) {
-      
-      $mappedVisit = $visits->sortBy('user_id')->groupBy('user_id')->mapWithKeys(function ($groupUser, $user_id) {
+
+      // Cache a due livelli delle chiamate a Google:
+      // senza, ogni visita costa 2 chiamate HTTP e un report annuale di un
+      // relatore (724 visite) faceva ~1450 chiamate → oltre 8 minuti → 504
+      // (nginx-proxy-manager chiude a 60s di default).
+      //   - $geoCache/$distCache: memoria, per non ripetere la lettura cache
+      //     dentro lo stesso report;
+      //   - Cache::remember: persistente (file/redis), così il secondo report
+      //     sugli stessi clienti è quasi istantaneo. TTL 180 giorni: gli
+      //     indirizzi dei clienti e le distanze stradali cambiano raramente.
+      $geoCache = [];   // indirizzo => ['formatted' => ..., 'nation' => ...]
+      $distCache = [];  // 'origin|destination' => km
+      $cacheTtl = (int) config('googlemaps.cache_ttl', 60 * 24 * 180);
+
+      $mappedVisit = $visits->sortBy('user_id')->groupBy('user_id')->mapWithKeys(function ($groupUser, $user_id) use (&$geoCache, $cacheTtl) {
         $user = $groupUser->first()->user;
         // un utente cancellato lascia visite orfane: senza questo controllo
         // $user->name è una ErrorException e il PDF non viene prodotto.
         $userName = $user ? $user->name : ('Utente #' . $user_id);
         return collect([
-          $userName => $groupUser->sortBy('periodo')->groupBy('periodo')->mapWithKeys(function ($groupPeriodo, $periodo) {
+          $userName => $groupUser->sortBy('periodo')->groupBy('periodo')->mapWithKeys(function ($groupPeriodo, $periodo) use (&$geoCache, $cacheTtl) {
             return collect([
-              $periodo => $groupPeriodo->sortBy(['giorno'])->groupBy('giorno')->mapWithKeys(function ($visiteData, $data) {
+              $periodo => $groupPeriodo->sortBy(['giorno'])->groupBy('giorno')->mapWithKeys(function ($visiteData, $data) use (&$geoCache, $cacheTtl) {
                 return  collect([
-                  $data => $visiteData->sortBy('id')->map(function ($visita) {
+                  $data => $visiteData->sortBy('id')->map(function ($visita) use (&$geoCache, $cacheTtl) {
                     $localita = null;
                     $cap = null;
                     $codnazione = null;
@@ -958,20 +971,32 @@ class VisitController extends Controller
                       $codnazione = $contatto->codnazione;
                       $prov = $contatto->prov;
                     }
-                    $geoposition = \GoogleMaps::load('geocoding')
-                      ->setParam([
-                        'address' => $localita . ',' . $cap . ',' . $prov . ',' . $codnazione,
-                      ])->getResponseByKey('results');
-                    if (!empty($geoposition['results'])) {
-                      // dd($geoposition['results']);
-                      foreach ($geoposition['results'][0]['address_components'] as $value) {
-                        if($value['types'][0]=='country') $nation_address = $value['short_name'];
+                    // Indirizzo vuoto (contatto assente o anagrafica incompleta):
+                    // interrogare Google con ",,," è inutile e brucia quota.
+                    $addressKey = trim($localita . ',' . $cap . ',' . $prov . ',' . $codnazione);
+                    if ($addressKey !== ',,,' && $addressKey !== '') {
+                      if (!array_key_exists($addressKey, $geoCache)) {
+                        $geoCache[$addressKey] = \Cache::remember('gmap_geo:' . md5($addressKey), $cacheTtl, function () use ($addressKey) {
+                          $geoposition = \GoogleMaps::load('geocoding')
+                            ->setParam([
+                              'address' => $addressKey,
+                            ])->getResponseByKey('results');
+                          $gFormatted = null;
+                          $gNation = null;
+                          if (!empty($geoposition['results'])) {
+                            foreach ($geoposition['results'][0]['address_components'] as $value) {
+                              // address_components può avere 'types' vuoto (Google lo restituisce
+                            // per alcuni risultati): l'accesso diretto a [0] è Undefined offset.
+                            if (!empty($value['types'][0]) && $value['types'][0] == 'country') $gNation = $value['short_name'];
+                            }
+                            $gFormatted = $geoposition['results'][0]['formatted_address'];
+                          }
+                          return ['formatted' => $gFormatted, 'nation' => $gNation];
+                        });
                       }
-                      $formatted_address = $geoposition['results'][0]['formatted_address'];
+                      $formatted_address = $geoCache[$addressKey]['formatted'];
+                      $nation_address = $geoCache[$addressKey]['nation'];
                     }
-                    // if ($formatted_address == null) {
-                    //   dd($formatted_address);
-                    // }
                     return collect([
                       'visita' => $visita,
                       'tipoContatto' => $visita->tipologia,
@@ -1012,24 +1037,34 @@ class VisitController extends Controller
             }])->first();
         // dd($user);
         if ($user && $user->agent && $user->client){
-          $localita = $user->client->localita;
-          $cap = $user->client->cap;
-          $codnazione = $user->client->codnazione;
-          $prov = $user->client->prov;
-          $geoposition = \GoogleMaps::load('geocoding')
-          ->setParam([
-            'address' => $localita . ',' . $cap . ',' . $prov . ',' . $codnazione,
-            ])->getResponseByKey('results');
-          if (!empty($geoposition['results'])) {
-            foreach ($geoposition['results'][0]['address_components'] as $value) {
-              if ($value['types'][0] == 'country') $homeNationAddress = $value['short_name'];
+          $addressKey = trim($user->client->localita . ',' . $user->client->cap . ',' . $user->client->prov . ',' . $user->client->codnazione);
+          if ($addressKey !== ',,,' && $addressKey !== '') {
+            if (!array_key_exists($addressKey, $geoCache)) {
+              $geoCache[$addressKey] = \Cache::remember('gmap_geo:' . md5($addressKey), $cacheTtl, function () use ($addressKey) {
+                $geoposition = \GoogleMaps::load('geocoding')
+                  ->setParam([
+                    'address' => $addressKey,
+                  ])->getResponseByKey('results');
+                $gFormatted = null;
+                $gNation = null;
+                if (!empty($geoposition['results'])) {
+                  foreach ($geoposition['results'][0]['address_components'] as $value) {
+                    // address_components può avere 'types' vuoto (Google lo restituisce
+                            // per alcuni risultati): l'accesso diretto a [0] è Undefined offset.
+                            if (!empty($value['types'][0]) && $value['types'][0] == 'country') $gNation = $value['short_name'];
+                  }
+                  $gFormatted = $geoposition['results'][0]['formatted_address'];
+                }
+                return ['formatted' => $gFormatted, 'nation' => $gNation];
+              });
             }
-            $homeAddress = $geoposition['results'][0]['formatted_address'];
-            if ($homeAddress=='PT'){
+            $homeNationAddress = $geoCache[$addressKey]['nation'];
+            $homeAddress = $geoCache[$addressKey]['formatted'];
+            if ($homeAddress == 'PT') {
               $homeAddress = 'P';
             }
           }
-        } 
+        }
 
         foreach ($groupUser as $periodo => $groupPeriodo) {
           $prevAddress = null;
@@ -1049,13 +1084,25 @@ class VisitController extends Controller
               // Con NOT_FOUND / INVALID_REQUEST Google risponde senza 'routes':
               // count() su null è deprecato in PHP 7.2+ e Laravel 5.6 trasforma la
               // deprecation in ErrorException, interrompendo il PDF.
-              $d =   \GoogleMaps::load('directions')
-                ->setParamByKey('origin', $prevAddress)
-                ->setParamByKey('destination', $visitaData['formatted_address'])
-                ->setParamByKey('mode', 'driving')
-                ->getResponseByKey('rows.elements');
-              if(!empty($d['routes'])){
-                $distance = $d['routes'][0]['legs'][0]['distance']['value']/1000;
+              // Senza origine o destinazione la chiamata è inutile (e Google
+              // risponde con errore): si salta.
+              $origin = $prevAddress;
+              $destination = $visitaData['formatted_address'];
+              if ($origin && $destination) {
+                $distKey = $origin . '|' . $destination;
+                if (!array_key_exists($distKey, $distCache)) {
+                  $distCache[$distKey] = \Cache::remember('gmap_dist:' . md5($distKey), $cacheTtl, function () use ($origin, $destination) {
+                    $d = \GoogleMaps::load('directions')
+                      ->setParamByKey('origin', $origin)
+                      ->setParamByKey('destination', $destination)
+                      ->setParamByKey('mode', 'driving')
+                      ->getResponseByKey('rows.elements');
+                    return !empty($d['routes'])
+                      ? $d['routes'][0]['legs'][0]['distance']['value'] / 1000
+                      : 0;
+                  });
+                }
+                $distance = $distCache[$distKey];
               }
               $mappedVisit[$userName][$periodo][$day][$key]['prev_address'] = $prevAddress;
               $mappedVisit[$userName][$periodo][$day][$key]['prev_nation_address'] = $prevNationAddress;

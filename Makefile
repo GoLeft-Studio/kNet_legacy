@@ -69,6 +69,9 @@ migrate: ## Migrazioni forzate (DB applicativo MySQL + DB audit)
 	$(PROD_COMPOSE) exec app php artisan migrate --force
 	$(PROD_COMPOSE) exec app php artisan migrate --force --database=$${DB_AUDIT:-kNet_Audit} --path=database/migrations/kNet_Audit
 
+warm-gmaps: ## Precarica la cache Google Maps dei report visite (evita il 504)
+	$(PROD_COMPOSE) exec app php artisan visit:warm-gmaps-cache $(ARGS)
+
 storage-link: ## Ricrea il symlink public/storage
 	$(PROD_COMPOSE) exec app php artisan storage:link
 

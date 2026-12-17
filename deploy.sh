@@ -11,6 +11,8 @@
 #                                        # (nginx-proxy-manager)
 #   ./deploy.sh --no-build               # salta la build dell'immagine
 #   ./deploy.sh --skip-health            # non attende l'health check HTTP
+#   ./deploy.sh --warm-gmaps             # precarica la cache Google Maps dei
+#                                        # report visite (lento, una volta)
 #   ./deploy.sh --help
 #
 # Cosa fa:
@@ -24,7 +26,10 @@
 #   5. verifica dello schema (fail-fast) e delle connessioni: MySQL applicativo
 #      e PostgreSQL ERP raggiungibili
 #   6. cache config/view + storage:link
-#   7. health check HTTP su /login
+#   7. (solo con --warm-gmaps) precarica la cache Google Maps usata dai report
+#      visite: a cache fredda un report annuale supera i 60s di proxy_read_timeout
+#      di nginx-proxy-manager → HTTP 504
+#   8. health check HTTP su /login
 #
 # NON importa i dati: il dump/import dal vecchio server è descritto in
 # `howto.DumpImportDB.md`.
@@ -40,6 +45,7 @@ DO_BUILD=1
 DO_HEALTH=1
 WITH_PROXY=0
 APP_URL_OVERRIDE=""
+DO_WARM_GMAPS=0
 
 log() { printf '\n\033[1;32m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m[!]\033[0m %s\n' "$*"; }
@@ -74,6 +80,10 @@ while [ $# -gt 0 ]; do
         ;;
     --with-proxy)
         WITH_PROXY=1
+        shift
+        ;;
+    --warm-gmaps)
+        DO_WARM_GMAPS=1
         shift
         ;;
     -h | --help)
@@ -378,6 +388,16 @@ log "Ottimizzazioni (config/view cache) e storage link"
 "${COMPOSE[@]}" exec -T app php artisan config:cache >/dev/null
 "${COMPOSE[@]}" exec -T app php artisan view:cache >/dev/null
 "${COMPOSE[@]}" exec -T app php artisan storage:link >/dev/null 2>&1 || true
+
+# ---- warm-up cache Google Maps --------------------------------------------------
+if [ "$DO_WARM_GMAPS" -eq 1 ]; then
+    log "Precarico la cache Google Maps dei report visite (può richiedere minuti)"
+    if "${COMPOSE[@]}" exec -T app php artisan visit:warm-gmaps-cache; then
+        log "Cache Google Maps precaricata"
+    else
+        warn "Warm-up della cache Google Maps fallito: i report visite resteranno lenti al primo accesso."
+    fi
+fi
 
 # ---- health check ---------------------------------------------------------------
 if [ "$DO_HEALTH" -eq 1 ]; then
