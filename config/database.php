@@ -129,7 +129,13 @@ return [
             'password'  => env('ARCA_IT_PASSWORD', env('ARCA_PASSWORD', '')),
             'charset'   => env('ARCA_IT_CHARSET', 'utf8'),
             'prefix'    => '',
-            'schema'    => env('ARCA_IT_SCHEMA', 'public'),
+            // Lista, non stringa: il PostgresConnector di questa versione di
+            // Laravel sa quotare solo un array (formatSchema). Con
+            // "knet_stats,public" come stringa diventerebbe un unico
+            // identificatore e il search_path non risolverebbe.
+            // knet_stats PRIMA di public: u_statfatt/u_statabc/u_statfatt_art
+            // sono viste calcolate in knet_stats, non le tabelle ERP.
+            'schema'    => preg_split('/\s*,\s*/', env('ARCA_IT_SCHEMA', 'knet_stats,public')),
             'sslmode'   => env('ARCA_IT_SSLMODE', 'prefer'),
         ],
 
@@ -142,7 +148,7 @@ return [
             'password'  => env('ARCA_FR_PASSWORD', env('ARCA_PASSWORD', '')),
             'charset'   => env('ARCA_FR_CHARSET', 'utf8'),
             'prefix'    => '',
-            'schema'    => env('ARCA_FR_SCHEMA', 'public'),
+            'schema'    => preg_split('/\s*,\s*/', env('ARCA_FR_SCHEMA', 'knet_stats,public')),
             'sslmode'   => env('ARCA_FR_SSLMODE', 'prefer'),
         ],
 
@@ -155,7 +161,7 @@ return [
             'password'  => env('ARCA_ES_PASSWORD', env('ARCA_PASSWORD', '')),
             'charset'   => env('ARCA_ES_CHARSET', 'utf8'),
             'prefix'    => '',
-            'schema'    => env('ARCA_ES_SCHEMA', 'public'),
+            'schema'    => preg_split('/\s*,\s*/', env('ARCA_ES_SCHEMA', 'knet_stats,public')),
             'sslmode'   => env('ARCA_ES_SSLMODE', 'prefer'),
         ],
 
